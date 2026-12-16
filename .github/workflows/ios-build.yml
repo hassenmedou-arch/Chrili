@@ -1,0 +1,78 @@
+# اشريلي — بناء تطبيق iOS في السحابة (بدون Mac)
+# يعمل فقط عندما تشغّله أنت: Actions ← ios-build ← Run workflow
+# بدون أسرار Apple: يتأكد فقط أن الكود يُبنى بدون أخطاء.
+# مع خيار TestFlight والأسرار الأربعة (Settings ← Secrets and variables ← Actions):
+#   APPLE_TEAM_ID  = رقم فريقك في Apple Developer (Membership)
+#   ASC_KEY_ID     = Key ID لمفتاح App Store Connect API (صلاحية Admin)
+#   ASC_ISSUER_ID  = Issuer ID من نفس الصفحة
+#   ASC_KEY_P8     = محتوى ملف AuthKey_XXXX.p8 كاملاً
+name: ios-build
+on:
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "إرسال النسخة إلى TestFlight (يحتاج أسرار Apple)"
+        type: boolean
+        default: false
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Check build (simulator, no signing)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project Chrili.xcodeproj -scheme Chrili -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 60
+
+      - name: Build and send to TestFlight
+        if: ${{ inputs.testflight }}
+        working-directory: ios
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            if [ -z "${!v}" ]; then echo "::error::السر $v غير موجود في إعدادات المستودع"; exit 1; fi
+          done
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+
+          xcodebuild -project Chrili.xcodeproj -scheme Chrili -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Chrili.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            "${AUTH[@]}" archive | tail -n 60
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Chrili.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            "${AUTH[@]}" | tail -n 60
+          rm -f "$KEY"
+          echo "تم إرسال النسخة $BUILD_NUMBER إلى App Store Connect. تظهر في TestFlight بعد المعالجة."
