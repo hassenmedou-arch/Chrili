@@ -906,7 +906,7 @@ async function toggleFollow(cid, btn){
   if(error) return toast('تعذّر: '+error.message);
   on ? FOLLOWS.delete(cid) : FOLLOWS.add(cid);
   btn.classList.toggle('on', !on); btn.textContent = on ? 'متابعة' : 'تتابعه';
-  if(!on){ toast('ستصلك رسالة عندما يضيف '+C(cid).name+' منتجاً جديداً'); if(pushState()!=='on') enablePush(false); }
+  if(!on){ toast('ستصلك رسالة عندما يضيف '+C(cid).name+' منتجاً جديداً'); if(pushState()==='off') enablePush(false); }
 }
 function pushState(){
   if(!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'no';
@@ -1034,7 +1034,7 @@ function renderAccount(){
   const b=document.getElementById('accountBox'); if(!b||!me) return;
   b.innerHTML=`<div class="row" style="color:var(--ink)"><span>الاسم</span><b>${esc(me.name)}</b></div>
     <div class="row" style="color:var(--ink)"><span>الهاتف</span><b dir="ltr">${esc(me.phone)}</b></div>
-    <div class="row" style="color:var(--ink)"><span>إشعارات الطلبات والجديد</span><button class="follow" id="pushBtn" onclick="enablePush(true)">${pushState()==='on'?'مفعّلة':'تفعيل'}</button></div>
+    ${pushState()==='no'?'':`<div class="row" style="color:var(--ink)"><span>إشعارات الطلبات والجديد</span><button class="follow" id="pushBtn" onclick="enablePush(true)">${pushState()==='on'?'مفعّلة':'تفعيل'}</button></div>`}
     <div class="row"><a href="privacy.html" target="_blank" style="color:var(--brand)">سياسة الخصوصية</a></div>
     <button onclick="deleteAccountSheet()" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;background:#fff;border:1.5px solid #c0392b;color:#c0392b;font-weight:600">حذف حسابي</button>`;
 }
