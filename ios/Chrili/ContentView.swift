@@ -4,56 +4,63 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var state = WebState()
 
-    // نفس ألوان الموقع (manifest.json)
-    static let brandGreen = Color(red: 14/255, green: 77/255, blue: 58/255)   // #0E4D3A
-    static let ivory = Color(red: 250/255, green: 246/255, blue: 238/255)
+    // نفس ألوان الموقع بعد التصميم الجديد (index.html)
+    static let brandGreen = Color(red: 15/255, green: 92/255, blue: 77/255)    // #0F5C4D
+    static let ivory = Color(red: 247/255, green: 243/255, blue: 234/255)      // #F7F3EA
+    static let gold = Color(red: 227/255, green: 163/255, blue: 59/255)        // #E3A33B
 
     var body: some View {
         ZStack {
-            Self.brandGreen.ignoresSafeArea()
+            // قبل التحميل: أخضر اشريلي. بعده: نفس لون خلفية الموقع حول شريط الحالة والأسفل
+            (state.firstLoadDone && !state.offline ? Self.ivory : Self.brandGreen)
+                .ignoresSafeArea()
 
             ChriliWebView(state: state)
                 .opacity(state.firstLoadDone ? 1 : 0)
 
             if !state.firstLoadDone && !state.offline {
-                VStack(spacing: 16) {
+                VStack(spacing: 12) {
                     Text("اشريلي")
                         .font(.system(size: 40, weight: .semibold))
                         .foregroundColor(Self.ivory)
                     Text("CHRILI")
-                        .font(.system(size: 16, weight: .medium))
-                        .tracking(4)
-                        .foregroundColor(Self.ivory.opacity(0.8))
+                        .font(.system(size: 15, weight: .medium))
+                        .tracking(3)
+                        .foregroundColor(Self.gold)
                     ProgressView()
                         .tint(Self.ivory)
-                        .padding(.top, 8)
+                        .padding(.top, 12)
                 }
             }
 
             if state.offline {
-                VStack(spacing: 14) {
+                VStack(spacing: 12) {
                     Image(systemName: "wifi.slash")
-                        .font(.system(size: 40))
-                    Text("لا يوجد اتصال بالإنترنت")
+                        .font(.system(size: 40, weight: .light))
+                    Text(L.t("لا يوجد اتصال بالإنترنت", "Pas de connexion Internet"))
                         .font(.headline)
-                    Text("Pas de connexion Internet")
+                    Text(L.t("تأكّد من الاتصال ثم أعد المحاولة", "Vérifiez la connexion puis réessayez"))
                         .font(.subheadline)
                         .opacity(0.8)
                     Button {
                         state.reload()
                     } label: {
-                        Text("إعادة المحاولة · Réessayer")
-                            .padding(.horizontal, 22)
-                            .padding(.vertical, 10)
+                        Text(L.t("إعادة المحاولة", "Réessayer"))
+                            .font(.system(size: 16, weight: .medium))
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 12)
                             .background(Self.ivory)
                             .foregroundColor(Self.brandGreen)
-                            .clipShape(Capsule())
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
-                    .padding(.top, 6)
+                    .padding(.top, 8)
                 }
+                .multilineTextAlignment(.center)
                 .foregroundColor(Self.ivory)
                 .padding()
             }
         }
+        .environment(\.layoutDirection, L.isFrench ? .leftToRight : .rightToLeft)
+        .preferredColorScheme(.light)   // نصوص شريط الحالة داكنة فوق الخلفية العاجية
     }
 }

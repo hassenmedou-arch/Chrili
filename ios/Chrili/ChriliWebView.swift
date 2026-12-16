@@ -7,6 +7,12 @@ let chriliHome = URL(string: "https://chrili.pages.dev/")!
 // المواقع التي تبقى داخل التطبيق. كل رابط آخر (واتساب، الهاتف، تطبيقات البنوك...) يفتح خارج التطبيق.
 let internalHosts: Set<String> = ["chrili.pages.dev", "soutfsbptogvhcjutdxo.supabase.co"]
 
+// لغة النصوص الأصلية (شاشة عدم الاتصال، النوافذ) تتبع لغة الموقع: زر FR / ع يحفظها في localStorage باسم chrili_lang
+enum L {
+    static var isFrench: Bool { UserDefaults.standard.string(forKey: "chrili_lang") == "fr" }
+    static func t(_ ar: String, _ fr: String) -> String { isFrench ? fr : ar }
+}
+
 final class WebState: ObservableObject {
     @Published var firstLoadDone = false
     @Published var offline = false
@@ -29,14 +35,15 @@ struct ChriliWebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()          // يحفظ تسجيل الدخول والسلة بين الجلسات
         config.allowsInlineMediaPlayback = true
-        config.applicationNameForUserAgent = "ChriliIOS/1.0"   // ليعرف الموقع أنه داخل تطبيق iOS
+        config.applicationNameForUserAgent = "ChriliIOS/1.1"   // ليعرف الموقع أنه داخل تطبيق iOS
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true      // السحب من الحافة للرجوع
         webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 250/255, green: 246/255, blue: 238/255, alpha: 1)
+        webView.backgroundColor = UIColor(red: 247/255, green: 243/255, blue: 234/255, alpha: 1)   // #F7F3EA
+        webView.scrollView.backgroundColor = webView.backgroundColor
         webView.scrollView.bounces = true
         #if DEBUG
         if #available(iOS 16.4, *) { webView.isInspectable = true }   // للفحص من Safari على الـ Mac
@@ -100,6 +107,10 @@ struct ChriliWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             state.offline = false
             state.firstLoadDone = true
+            // نقرأ لغة الموقع حتى تكون رسائل التطبيق بنفس اللغة
+            webView.evaluateJavaScript("localStorage.getItem('chrili_lang')") { value, _ in
+                UserDefaults.standard.set((value as? String) == "fr" ? "fr" : "ar", forKey: "chrili_lang")
+            }
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -135,7 +146,7 @@ struct ChriliWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
                      initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
             let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "حسناً", style: .default) { _ in completionHandler() })
+            alert.addAction(UIAlertAction(title: L.t("حسناً", "OK"), style: .default) { _ in completionHandler() })
             guard let top = topController() else { return completionHandler() }
             top.present(alert, animated: true)
         }
@@ -143,8 +154,8 @@ struct ChriliWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
                      initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
             let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in completionHandler(false) })
-            alert.addAction(UIAlertAction(title: "تأكيد", style: .default) { _ in completionHandler(true) })
+            alert.addAction(UIAlertAction(title: L.t("إلغاء", "Annuler"), style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: L.t("تأكيد", "Confirmer"), style: .default) { _ in completionHandler(true) })
             guard let top = topController() else { return completionHandler(false) }
             top.present(alert, animated: true)
         }
@@ -154,8 +165,8 @@ struct ChriliWebView: UIViewRepresentable {
                      completionHandler: @escaping (String?) -> Void) {
             let alert = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
             alert.addTextField { $0.text = defaultText }
-            alert.addAction(UIAlertAction(title: "إلغاء", style: .cancel) { _ in completionHandler(nil) })
-            alert.addAction(UIAlertAction(title: "تأكيد", style: .default) { _ in completionHandler(alert.textFields?.first?.text) })
+            alert.addAction(UIAlertAction(title: L.t("إلغاء", "Annuler"), style: .cancel) { _ in completionHandler(nil) })
+            alert.addAction(UIAlertAction(title: L.t("تأكيد", "Confirmer"), style: .default) { _ in completionHandler(alert.textFields?.first?.text) })
             guard let top = topController() else { return completionHandler(nil) }
             top.present(alert, animated: true)
         }
