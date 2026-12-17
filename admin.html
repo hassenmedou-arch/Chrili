@@ -468,14 +468,14 @@ async function renderProducts(){
       <button class="sbtn pri" onclick="editProduct()">+ منتج جديد</button>
       <select onchange="prodFilter=this.value;renderProducts()"><option value="all">كل المشاهير</option>
         <option value="review" ${prodFilter==='review'?'selected':''}>بانتظار المراجعة (${revN})</option>
-        ${CELEBS.map(c=>`<option value="${c.id}" ${c.id===prodFilter?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+        ${CELEBS.map(c=>`<option value="${c.id}" ${c.id===prodFilter?'selected':''}><span data-raw>${esc(c.name)}</span></option>`).join('')}</select>
       <input class="grow" placeholder="بحث..." value="${esc(prodQ)}" onchange="prodQ=this.value.trim();renderProducts()">
     </div>
     ${revN&&prodFilter!=='review'?`<div class="card" style="background:#FFF4DC;cursor:pointer" onclick="prodFilter='review';renderProducts()"><div class="s" style="color:var(--ink)"><b>${revN}</b> منتج أو تعديل من المشاهير ينتظر موافقتك — اضغط للمراجعة</div></div>`:''}
     ${!CELEBS.length?'<div class="empty">أضف مشهورًا أولاً من تبويب «المشاهير»</div>':''}
     ${list.map(p=>`<div class="card"><div class="hd" style="justify-content:flex-start;gap:12px">
         ${p.image_url?`<img class="thumb" src="${esc(p.image_url)}" alt="">`:'<div class="thumb"><svg width="45%" height="45%" viewBox="0 0 24 24" fill="none" stroke="#9A9080" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>'}
-        <div style="flex:1;min-width:0"><div class="t">${esc(p.name)}</div><div class="s" dir="ltr" style="text-align:right;font-family:monospace;font-size:12px">${esc(p.code||"")}</div>
+        <div style="flex:1;min-width:0"><div class="t"><span data-raw>${esc(p.name)}</span></div><div class="s" dir="ltr" style="text-align:right;font-family:monospace;font-size:12px">${esc(p.code||"")}</div>
           <div class="s">${esc(cname(p.celebrity_id))} · <b style="color:var(--brand)">${fmt(p.price)}</b><br>
           المخزون: <b style="color:${p.stock<=3?'var(--danger)':'inherit'}">${p.stock}</b> ${p.active?'':' · <span class="pill" style="background:#999">مخفي</span>'}${p.source==='api'?' · <span class="pill" style="background:#1f4e79">API</span>':''}${p.merchant_id?' · '+esc((MERCHANTS.find(m=>m.id===p.merchant_id)||{}).name||''):''}
           ${p.review_status==='pending'?' · <span class="pill" style="background:#b7791f">منتج جديد بانتظار موافقتك</span>':''}
@@ -483,7 +483,7 @@ async function renderProducts(){
           ${p.pending_changes?' · <span class="pill" style="background:#1f4e79">تعديلات بانتظار موافقتك</span>':''}</div></div>
       </div>
       ${p.pending_changes?`<div class="s" style="background:var(--bg);border-radius:10px;padding:8px;margin-top:8px;color:var(--ink)">التعديلات المطلوبة:<br>
-        ${p.pending_changes.name!==undefined?`الاسم: <s>${esc(p.name)}</s> ← <b>${esc(p.pending_changes.name)}</b><br>`:''}
+        ${p.pending_changes.name!==undefined?`الاسم: <s><span data-raw>${esc(p.name)}</span></s> ← <b>${esc(p.pending_changes.name)}</b><br>`:''}
         ${p.pending_changes.price!==undefined?`السعر: <s>${fmt(p.price)}</s> ← <b>${fmt(p.pending_changes.price)}</b><br>`:''}
         ${p.pending_changes.description!==undefined?`الوصف الجديد: ${esc(p.pending_changes.description)}<br>`:''}
         ${p.pending_changes.image_url?`الصورة الجديدة:<br><img class="thumb" style="width:90px;height:90px" src="${esc(p.pending_changes.image_url)}" alt="">`:''}</div>`:''}
@@ -501,7 +501,7 @@ function editProduct(id){
   sheet(`<h3>${id?'تعديل منتج':'منتج جديد'}</h3>
     ${p.source==='api'?'<p class="hint" style="color:var(--danger)">هذا المنتج يأتي من متجر التاجر: أي تعديل هنا سيُستبدل في المزامنة القادمة. عدّل السعر من إعدادات الربط.</p>':''}
     <label>المشهور صاحب المنتج</label>
-    <select id="fCeleb">${CELEBS.map(c=>`<option value="${c.id}" ${c.id===p.celebrity_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <select id="fCeleb">${CELEBS.map(c=>`<option value="${c.id}" ${c.id===p.celebrity_id?'selected':''}><span data-raw>${esc(c.name)}</span></option>`).join('')}</select>
     <label>اسم المنتج</label><input class="field" id="fName" value="${esc(p.name)}">
     <label>المخزون (صاحب البضاعة)</label>
     <select id="fMerch"><option value="">— تلقائي: مخزون المشهور إن وُجد، وإلا مخزون اشريلي —</option>${supOptions(p.merchant_id)}</select>
@@ -569,7 +569,7 @@ async function renderCatalog(){
     ${list.map(p=>{ const offs=CAT.offers.filter(o=>o.product_id===p.id); const vs=CAT.vars.filter(v=>v.product_id===p.id);
       return `<div class="card"><div class="hd" style="justify-content:flex-start;gap:12px">
         ${p.image_url?`<img class="thumb" src="${esc(p.image_url)}" alt="">`:'<div class="thumb"><svg width="45%" height="45%" viewBox="0 0 24 24" fill="none" stroke="#9A9080" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>'}
-        <div style="flex:1;min-width:0"><div class="t">${esc(p.name)} ${p.active?'':'<span class="pill" style="background:#999">موقوف</span>'}</div>
+        <div style="flex:1;min-width:0"><div class="t"><span data-raw>${esc(p.name)}</span> ${p.active?'':'<span class="pill" style="background:#999">موقوف</span>'}</div>
           <div class="s"><b dir="ltr" style="font-family:monospace">${esc(p.code)}</b> · ${catLabel(p.category_id)}${p.brand?' · '+esc(p.brand):''}${p.barcode?' · <span dir="ltr">'+esc(p.barcode)+'</span>':''}
           ${vs.length?'<br>المقاسات: '+vs.map(v=>`<span dir="ltr" style="font-family:monospace">${esc(v.code)}</span> ${esc(v.label)}`).join(' · '):''}</div></div></div>
         ${offs.map(o=>{ const v=vs.find(x=>x.id===o.variant_id); const ls=listings(o.id);
@@ -693,7 +693,7 @@ function assignOffer(oid){
   const have=PRODUCTS.filter(l=>l.offer_id===oid).map(l=>l.celebrity_id);
   const free=CELEBS.filter(c=>!have.includes(c.id));
   if(!free.length) return toast('كل المؤثّرين يعرضون هذا المرجع');
-  sheet(`<h3>اعرض ${esc(o.code)} عند مؤثّر</h3><p class="s">${esc(p.name)} · السعر الأساسي ${fmt(o.base_price)} · المخزون المشترك ${o.stock}</p>
+  sheet(`<h3>اعرض ${esc(o.code)} عند مؤثّر</h3><p class="s"><span data-raw>${esc(p.name)}</span> · السعر الأساسي ${fmt(o.base_price)} · المخزون المشترك ${o.stock}</p>
     <label>المؤثّر</label><select id="aCeleb">${free.map(c=>`<option value="${c.id}">${esc(c.code)} · ${esc(c.name)}</option>`).join('')}</select>
     <label>سعر خاص لهذا المؤثّر (اتركه فارغاً = السعر الأساسي)</label><input class="field" id="aPrice" inputmode="decimal" placeholder="${esc(o.base_price)}">
     <button class="btn" id="saveBtn">حفظ ونشر</button>
@@ -732,7 +732,7 @@ async function renderCelebs(){
       <span style="color:var(--muted);font-weight:700">${CELEBS.length} مشهور</span></div>
     ${CELEBS.map(c=>`<div class="card"><div class="hd" style="justify-content:flex-start;gap:12px">
         ${c.avatar_url?`<img class="thumb" style="border-radius:50%" src="${esc(c.avatar_url)}" alt="">`:'<div class="thumb" style="border-radius:50%"><svg width="50%" height="50%" viewBox="0 0 24 24" fill="none" stroke="#9A9080" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>'}
-        <div style="flex:1;min-width:0"><div class="t">${esc(c.name)} ${c.active?'':'<span class="pill" style="background:#999">مخفي</span>'}</div>
+        <div style="flex:1;min-width:0"><div class="t"><span data-raw>${esc(c.name)}</span> ${c.active?'':'<span class="pill" style="background:#999">مخفي</span>'}</div>
           <div class="s"><b dir="ltr" style="font-family:monospace">${esc(c.code||'')}</b> · ${esc(c.category||'')}${c.followers?' · '+esc(c.followers)+' متابع':''} · ${count(c.id)} منتجات · عمولة المؤثّر ${Number(c.influencer_percent??5)}%
           ${c.owner_id?' · <span class="pill" style="background:#2E7D5B">يدير واجهته</span>':''}</div></div></div>
       <div class="acts"><button class="sbtn" onclick="editCeleb('${c.id}')">تعديل</button>
@@ -788,14 +788,14 @@ async function renderUsers(){
       <b>لإضافة شخص:</b> اضغط «إضافة مستخدم»، واختر «زبون» أو «موظف»، ثم أعطه رقمه وكلمة المرور ليدخل بهما.<br>الموظف يدير الطلبات والمنتجات والمشاهير، ولا يرى المستخدمين ولا يمنح الصلاحيات. أنت وحدك ترى كل شيء.</div></div>
     ${(()=>{ const pend=data.filter(u=>u.phone_verified===false); return pend.length?`<h3 style="margin:8px 0">بانتظار تأكيد الرقم (${pend.length})</h3>
       <div class="card" style="background:#E8F8EE"><div class="s" style="color:var(--ink)">كل زبون جديد يرسل لك على واتساب رسالة فيها رمزه. إذا وصلتك الرسالة <b>من نفس الرقم وبنفس الرمز</b> اضغط «تأكيد».</div></div>
-      ${pend.map(u=>`<div class="card"><div class="hd"><span class="t">${esc(u.full_name||'—')}</span><span class="t" dir="ltr" style="font-family:monospace;font-size:18px">${esc(u.verify_code||'—')}</span></div>
+      ${pend.map(u=>`<div class="card"><div class="hd"><span class="t"><span data-raw>${esc(u.full_name||'—')}</span></span><span class="t" dir="ltr" style="font-family:monospace;font-size:18px">${esc(u.verify_code||'—')}</span></div>
         <div class="s"><span dir="ltr">${esc(u.phone)}</span> · سجّل في ${day(u.created_at)}</div>
         <div class="acts"><button class="sbtn pri" onclick="confirmPhone('${u.id}')">تأكيد</button>
           <a class="sbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/222${esc(u.phone)}">واتساب</a></div></div>`).join('')}
       <h3 style="margin:16px 0 8px">كل المستخدمين</h3>`:''; })()}
     <div class="toolbar"><button class="sbtn pri" onclick="addUser()">+ إضافة مستخدم</button>
       <input class="grow" id="uq" placeholder="ابحث بالاسم أو الهاتف..." oninput="filterUsers()"></div>
-    <div id="ulist">${data.map(u=>`<div class="card" data-k="${esc((u.full_name||'')+' '+u.phone)}"><div class="hd"><span class="t">${esc(u.full_name||'—')}${u.id===me.id?' (أنت)':''}</span>
+    <div id="ulist">${data.map(u=>`<div class="card" data-k="${esc((u.full_name||'')+' '+u.phone)}"><div class="hd"><span class="t"><span data-raw>${esc(u.full_name||'—')}</span>${u.id===me.id?' (أنت)':''}</span>
       <span class="pill" style="background:${roleC[u.role]||'#666'}">${roleL[u.role]||u.role}</span></div>
       <div class="s">${esc(u.phone)} ${u.phone_verified===false?'<span class="pill" style="background:#b7791f">غير مؤكّد</span>':'<span style="color:#2E7D5B">مؤكّد</span>'} · سجّل في ${day(u.created_at)}</div>
       ${(u.id===me.id||u.role==='admin')?'':u.role==='merchant'?`<div class="acts"><button class="sbtn" onclick="go('partners')">إدارته من تبويب التجّار</button><button class="sbtn" onclick="resetPw('${u.id}')">كلمة مرور جديدة</button></div>`:`<div class="acts">${u.role==='staff'
@@ -810,8 +810,8 @@ async function bannersSheet(){
   if(error) return toast('تعذّر التحميل: '+error.message);
   window._CELS=cs.data||[];
   sheet(`<h3>بانر الرئيسية</h3><p class="hint">يظهر أول بانر مفعّل في أعلى الرئيسية عند الزبون. الضغط عليه يفتح واجهة المشهور المختار.</p>
-    ${(data||[]).map(b=>`<div class="card"><div class="hd"><span class="t">${esc(b.title)}</span>${b.active?'<span class="pill" style="background:#2E7D5B">ظاهر</span>':'<span class="pill" style="background:#999">مخفي</span>'}</div>
-      <div class="s">${esc(b.tag||'')} · ${esc((window._CELS.find(c=>c.id===b.celebrity_id)||{}).name||'كل المشاهير')}</div>
+    ${(data||[]).map(b=>`<div class="card"><div class="hd"><span class="t"><span data-raw>${esc(b.title)}</span></span>${b.active?'<span class="pill" style="background:#2E7D5B">ظاهر</span>':'<span class="pill" style="background:#999">مخفي</span>'}</div>
+      <div class="s"><span data-raw>${esc(b.tag||'')}</span> · ${esc((window._CELS.find(c=>c.id===b.celebrity_id)||{}).name||'كل المشاهير')}</div>
       <div class="acts"><button class="sbtn" onclick='editBanner(${JSON.stringify(b.id)})'>تعديل</button>
         <button class="sbtn" onclick='toggleBanner(${JSON.stringify(b.id)},${!b.active})'>${b.active?'إخفاء':'إظهار'}</button>
         <button class="sbtn" style="color:var(--danger)" onclick='delBanner(${JSON.stringify(b.id)})'>حذف</button></div></div>`).join('')||'<div class="empty">لا يوجد بانر</div>'}
@@ -956,7 +956,7 @@ async function renderPartners(){
       ${data.length?'<button class="sbtn" onclick="syncAll()">مزامنة الكل</button>':''}
       <span style="color:var(--muted);font-weight:700">${data.length} تاجر مربوط</span></div>
     ${!CELEBS.length?'<div class="empty">أضف مشهورًا أولاً من تبويب «المشاهير»</div>':''}
-    ${data.map(p=>`<div class="card"><div class="hd"><span class="t">${esc(p.name)} ${p.active?'':'<span class="pill" style="background:#999">موقوف</span>'}</span>
+    ${data.map(p=>`<div class="card"><div class="hd"><span class="t"><span data-raw>${esc(p.name)}</span> ${p.active?'':'<span class="pill" style="background:#999">موقوف</span>'}</span>
         <span class="pill" style="background:#1f4e79">${PLAT[p.platform]||p.platform}</span></div>
       <div class="s">${esc(cname(p.celebrity_id))} · ${cnt(p.id)} منتج · السعر ×${p.price_multiplier}${Number(p.markup_percent)?' + '+p.markup_percent+'%':''}<br>
         آخر مزامنة: ${when(p.last_sync_at)} ${p.last_sync_status?`<span class="pill" style="background:${p.last_sync_status==='ok'?'#2E7D5B':'var(--danger)'}">${p.last_sync_status==='ok'?'ناجحة':'فشلت'}</span>`:''}<br>
@@ -978,7 +978,7 @@ function editPartner(id){
     <label>رابط المتجر / الـAPI</label><input class="field" id="pUrl" dir="ltr" value="${esc(p.base_url)}" placeholder="https://store.myshopify.com">
     <p class="hint" id="pHint"></p>
     <label>واجهة المشهور التي تظهر فيها المنتجات</label>
-    <select id="pCeleb">${CELEBS.map(c=>`<option value="${c.id}" ${c.id===p.celebrity_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <select id="pCeleb">${CELEBS.map(c=>`<option value="${c.id}" ${c.id===p.celebrity_id?'selected':''}><span data-raw>${esc(c.name)}</span></option>`).join('')}</select>
     <label>التاجر الذي يجهّز طلبات هذه المنتجات</label>
     <select id="pMerch"><option value="">— لا أحد —</option>${MERCHANTS.map(m=>`<option value="${m.id}" ${m.id===p.merchant_id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
     <label>اسم المفتاح في أسرار Supabase</label><input class="field" id="pSecret" dir="ltr" value="${esc(p.secret_name||'')}" placeholder="PARTNER_ZARA_KEY">
@@ -1025,7 +1025,7 @@ async function testPartner(id){
     sheet(`<h3>نتيجة الاختبار</h3><p class="s">الاتصال ناجح: وُجد <b>${r.count}</b> منتج صالح. أمثلة (لم يُحفظ شيء بعد):</p>
       ${r.sample.map(i=>`<div class="card"><div class="hd" style="justify-content:flex-start;gap:12px">
         ${i.image_url?`<img class="thumb" src="${esc(i.image_url)}" alt="">`:'<div class="thumb"><svg width="45%" height="45%" viewBox="0 0 24 24" fill="none" stroke="#9A9080" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>'}
-        <div style="flex:1;min-width:0"><div class="t">${esc(i.name)}</div>
+        <div style="flex:1;min-width:0"><div class="t"><span data-raw>${esc(i.name)}</span></div>
         <div class="s">سعر التاجر: ${esc(i.price)} ← في اشريلي: <b style="color:var(--brand)">${fmt(i.final_price)}</b> · المخزون: ${i.stock}${i.available?'':' · غير متوفر'}</div></div></div></div>`).join('')}
       <button class="btn" onclick="closeSheet();syncPartner('${id}')">استورد المنتجات الآن</button>
       <button class="btn" style="background:var(--bg);color:var(--ink);margin-top:10px" onclick="closeSheet()">إغلاق</button>`);
@@ -1129,7 +1129,7 @@ async function renderProfit(){
     </div>
     <div class="card" style="background:#F4ECDB"><div class="s" style="color:var(--ink)">كل بيع يُقسَّم: <b>المؤثّر</b> نسبته (افتراضياً 5%) + <b>اشريلي</b> نسبته من المورّد (افتراضياً 5%) + <b>الباقي للمورّد</b>. تغيّر النسب من المشاهير والتجّار.</div></div>
     <h3 style="margin:18px 0 8px">حسب المؤثّر (الواجهة)</h3>
-    ${rows.map(r=>`<div class="card"><div class="hd"><span class="t">${esc(r.celebrity_name||'—')}</span><span class="t">${fmt(r.gross)}</span></div>
+    ${rows.map(r=>`<div class="card"><div class="hd"><span class="t"><span data-raw>${esc(r.celebrity_name||'—')}</span></span><span class="t">${fmt(r.gross)}</span></div>
       <div class="s">${r.orders} طلب · ${r.items} قطعة<br>للمؤثّر: <b>${fmt(r.influencer_due)}</b> · لاشريلي: <b style="color:#2E7D5B">${fmt(r.platform)}</b> · للمورّدين: ${fmt(r.supplier_due)}</div></div>`).join('')
       || '<div class="empty">لا توجد طلبات مُسلَّمة في هذه الفترة</div>'}
     <h3 style="margin:18px 0 8px">حسب المخزون (اشريلي · المشهور · التاجر)</h3>
