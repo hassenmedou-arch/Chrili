@@ -614,7 +614,8 @@ function editCatProd(id){
   const p=id?CAT.prods.find(x=>x.id===id):{name:'',brand:'',description:'',barcode:'',category_id:'',image_url:'',active:true};
   sheet(`<h3>${id?'بطاقة المنتج '+esc(p.code):'منتج جديد في الكتالوج'}</h3>
     ${id?'':'<p class="hint">الكود (P000001…) يُعطى تلقائياً. قبل الحفظ أبحث عن منتج مشابه حتى لا يتكرر.</p>'}
-    <label>اسم المنتج</label><input class="field" id="kName" value="${esc(p.name)}">
+    <label>اسم المنتج (بالعربية)</label><input class="field" id="kName" value="${esc(p.name)}">
+    <label>اسم المنتج بالفرنسية</label><input class="field" id="kNameFr" dir="ltr" lang="fr" data-raw value="${esc(p.name_fr||'')}" placeholder="Ex. : Melhfa bleue en voile">
     <label>الماركة (اختياري)</label><input class="field" id="kBrand" value="${esc(p.brand||'')}">
     <label>القسم</label><select id="kCat"><option value="">— اختر القسم —</option>${catOptions(p.category_id)}</select>
     <label>الباركود (اختياري، يمنع التكرار)</label><input class="field" id="kBar" dir="ltr" value="${esc(p.barcode||'')}">
@@ -628,7 +629,7 @@ function editCatProd(id){
   let confirmed=!!id;
   AI_OPTS={db, desc:'kDesc', name:'kName', brand:'kBrand', category:()=>{const o=$('kCat'); return o&&o.selectedIndex>0?o.options[o.selectedIndex].text:'';}, fileInput:'kImg', imageUrl:p.image_url||'', toast};
   $('saveBtn').onclick=async()=>{
-    const row={ name:$('kName').value.trim(), brand:$('kBrand').value.trim()||null, category_id:$('kCat').value||null,
+    const row={ name:$('kName').value.trim(), name_fr:$('kNameFr').value.trim()||null, brand:$('kBrand').value.trim()||null, category_id:$('kCat').value||null,
       barcode:$('kBar').value.trim()||null, description:$('kDesc').value.trim()||null, active:$('kAct').checked };
     if(row.name.length<2) return toast('أدخل اسم المنتج');
     if(row.barcode && !/^[0-9A-Za-z-]{4,40}$/.test(row.barcode)) return toast('الباركود: أرقام وحروف فقط');
@@ -747,8 +748,10 @@ function editCeleb(id){
   const c=id?CELEBS.find(x=>x.id===id):{name:'',bio:'',category:'',followers:'',active:true,avatar_url:''};
   const cats=[...new Set(CELEBS.map(x=>x.category).filter(Boolean))];
   sheet(`<h3>${id?'تعديل مشهور':'مشهور جديد'}</h3>
-    <label>الاسم</label><input class="field" id="fName" value="${esc(c.name)}">
-    <label>نبذة قصيرة</label><textarea id="fBio">${esc(c.bio||'')}</textarea>
+    <label>الاسم (بالعربية)</label><input class="field" id="fName" value="${esc(c.name)}">
+    <label>الاسم بالفرنسية (بالحروف اللاتينية)</label><input class="field" id="fNameFr" dir="ltr" lang="fr" value="${esc(c.name_fr||'')}" placeholder="Ex. : Fatimetou">
+    <label>نبذة قصيرة (بالعربية)</label><textarea id="fBio">${esc(c.bio||'')}</textarea>
+    <label>نبذة قصيرة بالفرنسية</label><textarea id="fBioFr" dir="ltr" lang="fr">${esc(c.bio_fr||'')}</textarea>
     <label>الفئة</label><input class="field" id="fCat" list="catList" value="${esc(c.category||'')}" placeholder="مثال: عطور، ملابس تقليدية...">
     <datalist id="catList">${cats.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
     <label>عدد المتابعين (اختياري)</label><input class="field" id="fFol" value="${esc(c.followers||'')}" placeholder="مثال: 120K">
@@ -759,7 +762,7 @@ function editCeleb(id){
     <button class="btn" id="saveBtn">حفظ</button>
     <button class="btn" style="background:var(--bg);color:var(--ink);margin-top:10px" onclick="closeSheet()">إلغاء</button>`);
   $('saveBtn').onclick=async()=>{
-    const row={ name:$('fName').value.trim(), bio:$('fBio').value.trim()||null, category:$('fCat').value.trim()||null,
+    const row={ name:$('fName').value.trim(), name_fr:$('fNameFr').value.trim()||null, bio:$('fBio').value.trim()||null, bio_fr:$('fBioFr').value.trim()||null, category:$('fCat').value.trim()||null,
       followers:$('fFol').value.trim()||null, active:$('fActive').checked, influencer_percent:Number($('fCom').value.replace(',','.')) };
     if(row.name.length<2) return toast('أدخل الاسم');
     if(!(row.influencer_percent>=0&&row.influencer_percent<=100)) return toast('العمولة بين 0 و100%');
