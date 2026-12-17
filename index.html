@@ -724,9 +724,10 @@ function renderBanner(){
   const b=BANNERS.find(x=>!x.celebrity_id||C(x.celebrity_id));
   if(!b){ box.innerHTML=''; return; }
   const tgt=b.celebrity_id?`go('store','${b.celebrity_id}')`:`go('celebs')`;
+  const fr=window.CHRILI_LANG==='fr', TAG=(fr&&b.tag_fr)||b.tag, TTL=(fr&&b.title_fr)||b.title, BTN=(fr&&b.button_text_fr)||b.button_text;
   box.innerHTML=`<div class="banner ${b.image_url?'img':''}" ${b.image_url?`style="background-image:url('${esc(b.image_url)}')"`:''}>
-    ${b.tag?`<span class="tg">${esc(b.tag)}</span>`:''}<span class="tt">${esc(b.title)}</span>
-    <button class="bt" onclick="${tgt}">${esc(b.button_text||'تسوّق الآن')}</button></div>`;
+    ${TAG?`<span class="tg">${esc(TAG)}</span>`:''}<span class="tt">${esc(TTL)}</span>
+    <button class="bt" onclick="${tgt}">${esc(BTN||'تسوّق الآن')}</button></div>`;
 }
 const celebCard=c=>{ const n=PRODUCTS.filter(p=>p.celebrity_id===c.id).length; return `
       <button class="cg" onclick="go('store','${c.id}')">

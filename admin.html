@@ -825,13 +825,18 @@ function editBanner(id){
     <label>العنوان الصغير</label><input class="field" id="bTag" value="${esc(b.tag||'')}" maxlength="40" placeholder="مثلاً: هذا الأسبوع">
     <label>النص الرئيسي</label><input class="field" id="bTitle" value="${esc(b.title||'')}" maxlength="90" placeholder="مثلاً: تشكيلة الملاحف الجديدة عند فاطمة">
     <label>نص الزر</label><input class="field" id="bBtn" value="${esc(b.button_text||'')}" maxlength="30">
+    <h4 style="margin:16px 0 4px">بالفرنسية</h4>
+    <label>العنوان الصغير بالفرنسية</label><input class="field" id="bTagFr" dir="ltr" lang="fr" value="${esc(b.tag_fr||'')}" maxlength="40" placeholder="Ex. : Cette semaine">
+    <label>النص الرئيسي بالفرنسية</label><input class="field" id="bTitleFr" dir="ltr" lang="fr" value="${esc(b.title_fr||'')}" maxlength="90" placeholder="Ex. : La nouvelle collection de melhfas">
+    <label>نص الزر بالفرنسية</label><input class="field" id="bBtnFr" dir="ltr" lang="fr" value="${esc(b.button_text_fr||'')}" maxlength="30" placeholder="Ex. : Acheter">
     <label>عند الضغط يفتح</label><select id="bCeleb"><option value="">— صفحة كل المشاهير —</option>${(window._CELS||[]).map(c=>`<option value="${c.id}" ${c.id===b.celebrity_id?'selected':''}>${esc(c.code||'')} · ${esc(c.name)}</option>`).join('')}</select>
     <label>صورة الخلفية (اختياري)</label><input class="field" id="bImg" type="file" accept="image/*">
     ${b.image_url?`<label style="font-weight:400"><input type="checkbox" id="bNoImg" style="width:auto"> إزالة الصورة الحالية</label>`:''}
     <button class="btn" id="saveBtn">حفظ</button>
     <button class="btn" style="background:var(--bg);color:var(--ink);margin-top:10px" onclick="bannersSheet()">رجوع</button>`);
   $('saveBtn').onclick=async()=>{
-    const row={ tag:$('bTag').value.trim()||null, title:$('bTitle').value.trim(), button_text:$('bBtn').value.trim()||'تسوّق الآن', celebrity_id:$('bCeleb').value||null };
+    const row={ tag:$('bTag').value.trim()||null, title:$('bTitle').value.trim(), button_text:$('bBtn').value.trim()||'تسوّق الآن',
+      tag_fr:$('bTagFr').value.trim()||null, title_fr:$('bTitleFr').value.trim()||null, button_text_fr:$('bBtnFr').value.trim()||null, celebrity_id:$('bCeleb').value||null };
     if(row.title.length<2) return toast('اكتب النص الرئيسي');
     busy(true);
     try{
