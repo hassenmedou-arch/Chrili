@@ -31,6 +31,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: "لالتقاط صور المنتجات ورفعها إلى اشريلي"
+        NSLocationWhenInUseUsageDescription: "لتحديد موقع التوصيل على الخريطة حتى يصل المندوب إليك بسهولة"
         NSPhotoLibraryUsageDescription: "لاختيار صور المنتجات ورفعها إلى اشريلي"
     settings:
       base:

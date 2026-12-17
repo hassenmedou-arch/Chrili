@@ -337,6 +337,9 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .logo-mark{background:#0B0B0B!important}
 .logo h1{color:#D9A93F!important}
 .logo small{color:#D9A93F!important}
+.locbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;margin:6px 0 8px;border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font-size:14.5px;font-weight:500;font-family:inherit;cursor:pointer}
+.locbtn.on{background:var(--brand);color:#fff}
+.locview{display:block;text-align:center;font-size:13.5px;color:var(--brand);margin:-2px 0 10px}
 </style>
 </head>
 <body>
@@ -988,7 +991,10 @@ function renderCart(){
     <div class="row"><span>التوصيل</span><span>${ship?fmt(ship):'مجاني'}</span></div>
     <div class="row total"><span>الإجمالي</span><span>${fmt(sub+ship)}</span></div>
     <label>عنوان التوصيل</label>
-    <input class="field" id="addr" placeholder="الحي، الشارع، علامة قريبة" value="${esc(window.ADDR||'')}" oninput="window.ADDR=this.value">
+    <button type="button" class="locbtn ${window.LOC?'on':''}" id="locBtn" onclick="getLoc()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${window.LOC?'تم تحديد موقعك على الخريطة':'استعمل موقعي الحالي (Google Maps)'}</span></button>
+    ${window.LOC?`<a class="locview" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${window.LOC.lat},${window.LOC.lng}">عرض الموقع على الخريطة</a>`:''}
+    <input class="field" id="addr" placeholder="${window.CHRILI_LANG==='fr'?'Quartier, rue, repère proche':'الحي، الشارع، علامة قريبة'}" value="${esc(window.ADDR||'')}" oninput="window.ADDR=this.value">
+    <p class="hint" style="margin-top:4px">${window.LOC?'أضف وصفاً قصيراً إن أردت (اختياري)':'حدّد موقعك ليصل المندوب بسهولة، أو اكتب العنوان'}</p>
     ${payMethodsHtml()}
     <button class="btn" id="coBtn" onclick="checkout()">تأكيد الطلب</button>
     <p class="hint">التوصيل ${fmt(SHIP.fee)}، ومجاني للطلبات من ${fmt(SHIP.free)} فأكثر</p></div>`;
@@ -1021,15 +1027,28 @@ async function submitPay(orderId,method){
   const b=document.getElementById('pb_'+orderId); if(b) b.innerHTML='<div style="font-weight:600">شكراً، استلمنا رقم العملية</div><div style="color:var(--muted);font-size:14px;margin-top:4px">نتحقق من الدفع ونؤكّد طلبك قريباً.</div>';
   try{ db.functions.invoke('push',{ body:{ action:'payment_submitted', order_id:orderId } }); }catch(e){}
 }
+function getLoc(){
+  if(!navigator.geolocation) return toast('هاتفك لا يدعم تحديد الموقع، اكتب العنوان');
+  const b=document.getElementById('locBtn'); if(b){ b.disabled=true; b.querySelector('span').textContent='جارٍ تحديد موقعك…'; }
+  navigator.geolocation.getCurrentPosition(p=>{
+    window.LOC={lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy||0)};
+    renderCart(); toast('تم تحديد موقعك');
+  }, e=>{
+    if(b){ b.disabled=false; b.querySelector('span').textContent='استعمل موقعي الحالي (Google Maps)'; }
+    toast(e.code===1?'اسمح للتطبيق بالوصول إلى موقعك من إعدادات الهاتف، أو اكتب العنوان':'تعذّر تحديد موقعك، حاول مرة أخرى أو اكتب العنوان');
+  }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+}
 async function checkout(){
-  const addr=document.getElementById('addr').value.trim();
-  if(addr.length<3) return toast('أدخل عنوان التوصيل');
+  let addr=document.getElementById('addr').value.trim();
+  if(addr.length<3 && !window.LOC) return toast('حدّد موقعك أو اكتب عنوان التوصيل');
+  if(addr.length<3) addr='موقع محدد على الخريطة';
   busy('coBtn',true);
   const items=Object.entries(cart).map(([product_id,qty])=>({product_id,qty}));
   const { data: orderId, error } = await db.rpc('place_order', { items, p_address: addr });
   if(error){ reportError('checkout: '+error.message); busy('coBtn',false,'تأكيد الطلب'); return toast('تعذّر تسجيل الطلب: '+error.message); }
+  if(window.LOC){ try{ await db.rpc('set_order_location',{ p_order:orderId, p_lat:window.LOC.lat, p_lng:window.LOC.lng, p_acc:window.LOC.acc }); }catch(e){ reportError('set_order_location: '+e.message); } }
   const { data: order } = await db.from('orders').select('total').eq('id',orderId).single();
-  cart={}; saveCart(); window.ADDR='';
+  cart={}; saveCart(); window.ADDR=''; window.LOC=null;
   try{ db.functions.invoke('push',{ body:{ action:'new_order', order_id:orderId } }); }catch(e){}
   const wallet = PAYM!=='cod' && PAY[PAYM] && order;
   document.getElementById('doneBody').innerHTML=`<div class="big"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><h2>تم استلام طلبك</h2>

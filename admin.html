@@ -407,7 +407,7 @@ async function renderStats(){
 
 /* ================== الطلبات ================== */
 async function renderOrders(){
-  let q=db.from('orders').select('id,total,status,created_at,address,phone,customer_name,payment_method,payment_ref,payment_status,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
+  let q=db.from('orders').select('id,total,status,created_at,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_status,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
   if(orderFilter==='paycheck') q=q.eq('payment_status','pending'); else if(orderFilter!=='all') q=q.eq('status',orderFilter);
   const [{ data, error }] = await Promise.all([q, loadMerchants(), CELEBS.length?null:loadCatalog()]);
   if(error) return fail('تعذّر تحميل الطلبات', error);
@@ -426,7 +426,7 @@ function orderCard(o){
   const next={ new:[['confirmed','تأكيد','pri'],['cancelled','✕ إلغاء','dan']], confirmed:[['delivered','تم التوصيل','pri'],['cancelled','✕ إلغاء','dan']], delivered:[], cancelled:[['new','↺ إرجاع إلى جديد','']] }[o.status]||[];
   return `<div class="card">
     <div class="hd"><span class="t">طلب ${shortId(o.id)}</span>${pill(o.status)}</div>
-    <div class="s">${esc(o.customer_name||o.profiles?.full_name||'')} · ${esc(o.phone||'')}${o.profiles&&o.profiles.phone_verified===false?' <span class="pill" style="background:#b7791f">رقم غير مؤكّد — اتصل قبل التوصيل</span>':''}<br>${esc(o.address||'—')}<br>${day(o.created_at)}</div>
+    <div class="s">${esc(o.customer_name||o.profiles?.full_name||'')} · ${esc(o.phone||'')}${o.profiles&&o.profiles.phone_verified===false?' <span class="pill" style="background:#b7791f">رقم غير مؤكّد — اتصل قبل التوصيل</span>':''}<br><span data-raw>${esc(o.address||'—')}</span>${o.delivery_lat!=null?`<br><a class="sbtn" style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${o.delivery_lat},${o.delivery_lng}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>فتح الموقع في Google Maps</a>${o.delivery_accuracy>150?' <span class="pill" style="background:#b7791f">موقع تقريبي</span>':''}`:''}<br>${day(o.created_at)}</div>
     <div class="s" style="color:var(--ink);margin-top:8px">${items}</div>
     <div class="hd" style="margin-top:8px"><span class="t">الإجمالي</span><span class="t" style="color:var(--brand)">${fmt(o.total)}</span></div>
     ${payRow(o)}
