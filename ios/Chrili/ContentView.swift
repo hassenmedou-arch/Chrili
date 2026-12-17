@@ -5,7 +5,7 @@ struct ContentView: View {
     @StateObject private var state = WebState()
 
     // نفس ألوان الموقع بعد التصميم الجديد (index.html)
-    static let brandGreen = Color(red: 18/255, green: 61/255, blue: 51/255)    // #123D33
+    static let brandGreen = Color(red: 20/255, green: 33/255, blue: 61/255)    // #14213D
     static let ivory = Color(red: 247/255, green: 243/255, blue: 234/255)      // #F7F3EA
     static let gold = Color(red: 227/255, green: 163/255, blue: 59/255)        // #E3A33B
 

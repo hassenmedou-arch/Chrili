@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#123D33",
-  "theme_color": "#123D33",
+  "background_color": "#14213D",
+  "theme_color": "#14213D",
   "categories": ["shopping"],
   "icons": [
     { "src": "icon-cs-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
