@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#FBF7EE; --card:#fff; --ink:#1d2321; --muted:#6b726f; --line:#E9E1D3;
-  --brand:#0E4D3A; --brand2:#0A3A2C; --gold:#C99A2E; --danger:#c0392b;
+  --brand:#123D33; --brand2:#0C2B24; --gold:#C99A2E; --danger:#c0392b;
   --r:18px; --shadow:0 6px 20px rgba(20,40,35,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -157,7 +157,7 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(251,247,238,.92);bac
 .denied{text-align:center;padding:60px 20px}
 
 /* ===== Unslop polish (same direction as the customer app). unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 ===== */
-:root{--bg:#F7F3EA;--ink:#1C2421;--muted:#5E6A64;--line:rgba(28,36,33,.10);--brand:#0F5C4D;--brand2:#0A3A2C;--gold:#E3A33B;--r:16px;--shadow:0 1px 2px rgba(20,30,25,.06),0 4px 12px rgba(20,30,25,.05)}
+:root{--bg:#F7F3EA;--ink:#1C2421;--muted:#5E6A64;--line:rgba(28,36,33,.10);--brand:#123D33;--brand2:#0C2B24;--gold:#E3A33B;--r:16px;--shadow:0 1px 2px rgba(20,30,25,.06),0 4px 12px rgba(20,30,25,.05)}
 body{font-family:'Readex Pro','Tajawal',system-ui,sans-serif;line-height:1.6}
 h1,h2,h3,h4{line-height:1.4}
 #auth{background:var(--brand2)!important}
@@ -174,7 +174,7 @@ label{font-weight:500}
 
 .tabbar button,.tabs button{font-weight:500}
 [class*="card"],.stat,.box,.tile{box-shadow:var(--shadow)}
-.aibtn{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(15,92,77,.3);background:#E8F0EC;color:#0F5C4D;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.aibtn:disabled{opacity:.6}
+.aibtn{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(18,61,51,.3);background:#E7EEEB;color:#123D33;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.aibtn:disabled{opacity:.6}
 </style>
 
 <!-- ===== شاشة التحميل ===== -->
@@ -378,7 +378,7 @@ async function renderStats(){
   const payN=orders.filter(x=>x.payment_status==='pending').length;
   const low=(p.data||[]).filter(x=>x.active && x.stock<=3).length;
   $('main').innerHTML=`
-    <h2 class="hello" style="margin-top:4px">نظرة عامة <span class="pill" style="background:${me.role==='admin'?'#0E4D3A':'#1f4e79'};font-size:13px;vertical-align:middle">${me.role==='admin'?'المدير':'موظف'}</span></h2>
+    <h2 class="hello" style="margin-top:4px">نظرة عامة <span class="pill" style="background:${me.role==='admin'?'#123D33':'#1f4e79'};font-size:13px;vertical-align:middle">${me.role==='admin'?'المدير':'موظف'}</span></h2>
     <p class="sub">نظرة سريعة على تطبيقك</p>
     ${me.role==='admin'?'<div class="toolbar" style="margin-top:8px"><button class="sbtn" onclick="editShipping()">الإعدادات (التوصيل وفتح الحسابات)</button></div>':''}
     <div class="toolbar" style="margin-top:8px"><button class="sbtn" onclick="bannersSheet()">بانر الرئيسية</button></div>
@@ -391,7 +391,7 @@ async function renderStats(){
       <div class="stat"><div class="k">مبيعات تم توصيلها</div><div class="v">${Number(delivered).toLocaleString('fr-FR')} <small>أوقية</small></div></div>
       <div class="stat"><div class="k">المشاهير</div><div class="v">${c.count??0}</div></div>
       <div class="stat"><div class="k">المنتجات</div><div class="v">${(p.data||[]).length}</div></div>
-      ${me.role==='admin'?`<div class="stat" style="cursor:pointer" onclick="go('errors')"><div class="k">أخطاء آخر 7 أيام</div><div class="v" style="color:${er.count?'var(--danger)':'#0E4D3A'}">${er.count??0}</div></div>`:''}
+      ${me.role==='admin'?`<div class="stat" style="cursor:pointer" onclick="go('errors')"><div class="k">أخطاء آخر 7 أيام</div><div class="v" style="color:${er.count?'var(--danger)':'#123D33'}">${er.count??0}</div></div>`:''}
       <div class="stat"><div class="k">مخزون منخفض (3 أو أقل)</div><div class="v" style="color:${low?'var(--danger)':'var(--ink)'}">${low}</div></div>
     </div>
     ${payN?`<button class="btn" style="max-width:320px;background:#b7791f" onclick="orderFilter='paycheck';go('orders')">دفعات تنتظر التحقق (${payN})</button>`:''}
@@ -780,7 +780,7 @@ function editCeleb(id){
 async function renderUsers(){
   const { data, error } = await fetchAll(()=>db.from('profiles').select('id,full_name,phone,role,created_at,phone_verified,verify_code').order('created_at',{ascending:false}).order('id'));
   if(error) return fail('تعذّر تحميل المستخدمين', error);
-  const roleL={customer:'زبون',celebrity:'مشهور',staff:'موظف',admin:'مدير',merchant:'تاجر'}, roleC={customer:'#6b726f',celebrity:'#6b3fa0',staff:'#1f4e79',admin:'#0E4D3A',merchant:'#b7791f'};
+  const roleL={customer:'زبون',celebrity:'مشهور',staff:'موظف',admin:'مدير',merchant:'تاجر'}, roleC={customer:'#6b726f',celebrity:'#6b3fa0',staff:'#1f4e79',admin:'#123D33',merchant:'#b7791f'};
   USERS=data;
   const admins=data.filter(u=>u.role==='staff').length;
   $('main').innerHTML=`<div class="toolbar"><span style="font-weight:800;font-size:17px">${data.length} مستخدم مسجّل · ${admins} موظف</span></div>
@@ -1346,6 +1346,6 @@ function confirmBox(msg,ok){
 }
 </script>
 
-<button onclick="toggleLang()" id="langFab" style="position:fixed;bottom:14px;left:14px;z-index:9999;border:0;border-radius:20px;padding:8px 14px;background:#0F5C4D;color:#fff;font-weight:700;box-shadow:0 2px 8px #0003" data-raw>FR / ع</button>
+<button onclick="toggleLang()" id="langFab" style="position:fixed;bottom:14px;left:14px;z-index:9999;border:0;border-radius:20px;padding:8px 14px;background:#123D33;color:#fff;font-weight:700;box-shadow:0 2px 8px #0003" data-raw>FR / ع</button>
 </body>
 </html>

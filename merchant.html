@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اشريلي — واجهة المؤثّر</title>
-<meta name="theme-color" content="#0E4D3A">
+<meta name="theme-color" content="#123D33">
 <link rel="icon" type="image/png" href="icon-cs-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FBF7EE;--card:#fff;--ink:#1d2321;--muted:#5f6763;--line:#E9E1D3;--brand:#0E4D3A;--gold:#C99A2E;--danger:#c0392b;--ok:#2E7D5B;--blue:#1f4e79}
+:root{--bg:#FBF7EE;--card:#fff;--ink:#1d2321;--muted:#5f6763;--line:#E9E1D3;--brand:#123D33;--gold:#C99A2E;--danger:#c0392b;--ok:#2E7D5B;--blue:#1f4e79}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 button{font-family:inherit;cursor:pointer;border:none}
 .hidden{display:none!important}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px 60px}
-#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 80% 0%,rgba(201,154,46,.35) 0,transparent 50%),linear-gradient(160deg,#0A3A2C,var(--brand))}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 80% 0%,rgba(201,154,46,.35) 0,transparent 50%),linear-gradient(160deg,#0C2B24,var(--brand))}
 .auth-card{background:#fff;width:100%;max-width:380px;border-radius:24px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:8px}
 .logo-mark{width:46px;height:46px;border-radius:13px;background:var(--brand);display:grid;place-items:center}
@@ -78,7 +78,7 @@ textarea.field{min-height:80px;resize:vertical}
 #toast.show{transform:translateX(-50%) translateY(0)}
 
 /* ===== Unslop polish (same direction as the customer app). unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 ===== */
-:root{--bg:#F7F3EA;--ink:#1C2421;--muted:#5E6A64;--line:rgba(28,36,33,.10);--brand:#0F5C4D;--brand2:#0A3A2C;--gold:#E3A33B;--r:16px;--shadow:0 1px 2px rgba(20,30,25,.06),0 4px 12px rgba(20,30,25,.05)}
+:root{--bg:#F7F3EA;--ink:#1C2421;--muted:#5E6A64;--line:rgba(28,36,33,.10);--brand:#123D33;--brand2:#0C2B24;--gold:#E3A33B;--r:16px;--shadow:0 1px 2px rgba(20,30,25,.06),0 4px 12px rgba(20,30,25,.05)}
 body{font-family:'Readex Pro','Tajawal',system-ui,sans-serif;line-height:1.6}
 h1,h2,h3,h4{line-height:1.4}
 #auth{background:var(--brand2)!important}
@@ -97,7 +97,7 @@ label{font-weight:500}
 .hello,.ref,.qty,.price,.stat .v{font-weight:600}
 .tabs button{padding:8px 16px;border-radius:18px;border-color:var(--line)}
 .views button{border-width:1px;border-radius:12px}
-.views button.on{background:#E8F0EC}
+.views button.on{background:#E7EEEB}
 .order{border-radius:var(--r);padding:16px;box-shadow:var(--shadow);border-color:var(--line)}
 .pcard,.stat{border-radius:var(--r);border-color:var(--line)}
 .stat .v{font-variant-numeric:tabular-nums}
@@ -105,7 +105,7 @@ label{font-weight:500}
 .note{border-radius:12px}
 .hello{margin:16px 0 4px}
 .wrap{padding:0 16px 64px}
-.aibtn{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(15,92,77,.3);background:#E8F0EC;color:#0F5C4D;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.aibtn:disabled{opacity:.6}
+.aibtn{display:inline-flex;align-items:center;gap:8px;margin:8px 0 4px;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(18,61,51,.3);background:#E7EEEB;color:#123D33;font:inherit;font-size:14px;font-weight:500;cursor:pointer}.aibtn:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -425,6 +425,6 @@ async function startPreview(user){
 
 (async () => { const { data: { session } } = await db.auth.getSession(); if (!session) show('auth', true); })();
 </script>
-<button onclick="toggleLang()" id="langFab" style="position:fixed;bottom:14px;left:14px;z-index:9999;border:0;border-radius:20px;padding:8px 14px;background:#0F5C4D;color:#fff;font-weight:700;box-shadow:0 2px 8px #0003" data-raw>FR / ع</button>
+<button onclick="toggleLang()" id="langFab" style="position:fixed;bottom:14px;left:14px;z-index:9999;border:0;border-radius:20px;padding:8px 14px;background:#123D33;color:#fff;font-weight:700;box-shadow:0 2px 8px #0003" data-raw>FR / ع</button>
 </body>
 </html>
