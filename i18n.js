@@ -140,6 +140,9 @@
     for (const [re, rep] of PATTERNS) out = out.replace(re, rep);
     if (!/[؀-ۿ]/.test(out)) return out;
     for (const k of KEYS) if (out.includes(k)) out = out.split(k).join(FR[k]);
+    out = out.replace(/([A-Za-zÀ-ÿ])\s*و\s*(?=[A-Za-zÀ-ÿ])/g, '$1 et ');
+    // لا نعرض نصاً نصفه عربي ونصفه فرنسي: إن بقيت كلمات عربية نترك الأصل
+    if (/[\u0621-\u064A]{2,}/.test(out.replace(/[\u0660-\u0669]/g,''))) return null;
     return out !== t ? out : null;
   }
   let busy = false;
