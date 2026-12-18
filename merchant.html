@@ -176,7 +176,7 @@ const TENT = '<svg viewBox="0 0 200 200" width="86%" height="86%" aria-hidden="t
 $('mk1').innerHTML = TENT; $('mk2').innerHTML = TENT;
 
 const PREP = { pending:['جديد — بانتظار التجهيز','#C99A2E'], preparing:['قيد التجهيز','#1f4e79'], ready:['جاهز للاستلام','#2E7D5B'] };
-const OST = { new:'جديد', confirmed:'مؤكَّد', delivered:'تم التوصيل', cancelled:'ملغى' };
+const OST = { new:'جديد', confirmed:'مؤكَّد', shipping:'في الطريق', delivered:'تم التوصيل', cancelled:'ملغى' };
 let me = null, ROWS = [], filter = 'todo', known = null, timer = null, celebId = null, MYP = [];
 const BUCKET = 'product-images';
 const fmt = n => Number(n||0).toLocaleString('fr-FR') + ' أوقية';

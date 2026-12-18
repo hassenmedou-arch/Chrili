@@ -1074,13 +1074,15 @@ async function checkout(){
   const wallet = PAYM!=='cod' && PAY[PAYM] && order;
   document.getElementById('doneBody').innerHTML=`<div class="big"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><h2>تم استلام طلبك</h2>
     <p>رقم الطلب: <b>${orderId.slice(0,8).toUpperCase()}</b><br>${order?'المبلغ: <b>'+fmt(order.total)+'</b><br>':''}${wallet?'':'سنتصل بك على الرقم '+esc(me.phone)+' لتأكيد التوصيل.'}</p>
+    <div class="d24" style="margin:10px auto 0;padding:10px 12px;border-radius:12px;background:var(--brand-soft,#eef2f8);color:var(--ink);font-weight:600;font-size:14.5px;max-width:340px">يصلك طلبك خلال 24 ساعة. سنرسل لك إشعاراً عندما يُستلم ويكون في الطريق إليك.</div>
+    ${pushState()==='off'?`<button class="back" id="pushBtn" style="margin-top:8px" onclick="enablePush(false)">فعّل الإشعارات لتتابع طلبك</button>`:''}
     ${wallet?payBoxHtml(orderId,order.total,PAYM):''}
     <button class="btn" style="${wallet?'background:#fff;color:var(--brand);border:1px solid var(--brand)':''}" onclick="go('orders')">عرض طلباتي</button>`;
   go('done');
 }
 
 /* ================== طلباتي ================== */
-const STATUS = { new:['جديد','#d9a441'], confirmed:['مؤكَّد','#1f4e79'], delivered:['تم التوصيل','#2E7D5B'], cancelled:['ملغى','#c0392b'] };
+const STATUS = { new:['جديد','#d9a441'], confirmed:['مؤكَّد','#1f4e79'], shipping:['في الطريق إليك','#6b3fa0'], delivered:['تم التوصيل','#2E7D5B'], cancelled:['ملغى','#c0392b'] };
 function renderAccount(){
   const b=document.getElementById('accountBox'); if(!b||!me) return;
   b.innerHTML=`<div class="row" style="color:var(--ink)"><span>الاسم</span><b data-raw>${esc(me.name)}</b></div>
@@ -1132,6 +1134,7 @@ async function renderOrders(){
       <div class="row"><span>${new Date(o.created_at).toLocaleDateString('fr-FR')}</span><span data-raw>${esc(o.address||'')}</span></div>
       ${o.order_items.map(i=>`<div class="row"><span><span data-raw>${esc((window.CHRILI_LANG==='fr'&&i.products?.name_fr)||i.products?.name||'منتج')}</span> × ${i.qty}</span><span>${fmt(i.unit_price*i.qty)}</span></div>`).join('')}
       <div class="row total"><span>الإجمالي</span><span>${fmt(o.total)}</span></div>
+      ${['new','confirmed'].includes(o.status)?`<div class="row" style="color:var(--ink);font-weight:600"><span>التوصيل خلال 24 ساعة</span></div>`:o.status==='shipping'?`<div class="row" style="color:#6b3fa0;font-weight:600"><span>استلمنا طلبك وهو في الطريق إليك</span></div>`:''}
       ${o.payment_method!=='cod'||o.payment_status!=='unpaid'?`<div class="row"><span data-raw>${PAY_NAMES[o.payment_method]||''}</span><span class="pst" style="background:${(PAY_ST[o.payment_status]||PAY_ST.unpaid)[1]}22;color:${(PAY_ST[o.payment_status]||PAY_ST.unpaid)[1]}">${(PAY_ST[o.payment_status]||PAY_ST.unpaid)[0]}</span></div>`:''}
       ${o.status==='new'&&['unpaid','rejected'].includes(o.payment_status)&&Object.keys(PAY).length?`<button class="back" style="margin-top:8px" onclick="payLater('${o.id}',${Number(o.total)})">ادفع الآن بالتطبيق البنكي</button><div id="pl_${o.id}"></div>`:''}
     </div>`; }).join('');

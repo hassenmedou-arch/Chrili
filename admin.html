@@ -283,7 +283,7 @@ const show = (id,on) => $(id).classList.toggle('hidden',!on);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt = n => Number(n||0).toLocaleString('fr-FR') + ' أوقية';
 const day = d => new Date(d).toLocaleDateString('fr-FR');
-const STATUS = { new:['جديد','#d9a441'], confirmed:['مؤكَّد','#1f4e79'], delivered:['تم التوصيل','#2E7D5B'], cancelled:['ملغى','#c0392b'] };
+const STATUS = { new:['جديد','#d9a441'], confirmed:['مؤكَّد','#1f4e79'], shipping:['في الطريق','#6b3fa0'], delivered:['تم التوصيل','#2E7D5B'], cancelled:['ملغى','#c0392b'] };
 const pill = s => { const x=STATUS[s]||[s,'#666']; return `<span class="pill" style="background:${x[1]}">${x[0]}</span>`; };
 /* إشعار الزبائن على هواتفهم — لا يوقف العمل إذا فشل */
 const notify = body => db.functions.invoke('push',{body}).catch(()=>{});
@@ -424,7 +424,7 @@ function orderCard(o){
   const mname=id=>(MERCHANTS.find(m=>m.id===id)||{}).name||'';
   const cel=id=>(CELEBS.find(c=>c.id===id)||{}).name||'';
   const items=o.order_items.map(i=>`${esc(i.products?.name||'منتج')} × ${i.qty} = ${fmt(i.unit_price*i.qty)}${i.celebrity_id?` <span class="pill" style="background:#6b3fa0;font-size:11.5px">من واجهة ${esc(cel(i.celebrity_id))}</span>`:''}${i.ref_code?` <span dir="ltr" style="font-family:monospace;font-size:11.5px;color:var(--muted)">${esc(i.ref_code)}</span>`:''}${i.merchant_id&&!['cancelled','delivered'].includes(o.status)?` <span class="pill" style="background:${PS[i.prep_status][1]};font-size:11.5px">${PS[i.prep_status][0]}${mname(i.merchant_id)?' · '+esc(mname(i.merchant_id)):''}</span>`:''}`).join('<br>');
-  const next={ new:[['confirmed','تأكيد','pri'],['cancelled','✕ إلغاء','dan']], confirmed:[['delivered','تم التوصيل','pri'],['cancelled','✕ إلغاء','dan']], delivered:[], cancelled:[['new','↺ إرجاع إلى جديد','']] }[o.status]||[];
+  const next={ new:[['confirmed','تأكيد','pri'],['cancelled','✕ إلغاء','dan']], confirmed:[['shipping','استُلم وفي الطريق','pri'],['delivered','تم التوصيل',''],['cancelled','✕ إلغاء','dan']], shipping:[['delivered','تم التوصيل','pri'],['cancelled','✕ إلغاء','dan']], delivered:[], cancelled:[['new','↺ إرجاع إلى جديد','']] }[o.status]||[];
   return `<div class="card">
     <div class="hd"><span class="t">طلب ${shortId(o.id)}</span>${pill(o.status)}</div>
     <div class="s">${esc(o.customer_name||o.profiles?.full_name||'')} · ${esc(o.phone||'')}${o.profiles&&o.profiles.phone_verified===false?' <span class="pill" style="background:#b7791f">رقم غير مؤكّد — اتصل قبل التوصيل</span>':''}<br><span data-raw>${esc(o.address||'—')}</span>${o.delivery_lat!=null?`<br><a class="sbtn" style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${o.delivery_lat},${o.delivery_lng}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>فتح الموقع في Google Maps</a>${o.delivery_accuracy>150?' <span class="pill" style="background:#b7791f">موقع تقريبي</span>':''}`:''}<br>${day(o.created_at)}</div>
@@ -935,7 +935,7 @@ let PARTNERS=[];
 const PLAT={shopify:'Shopify',woocommerce:'WooCommerce',json:'JSON (نظام خاص)'};
 async function renderPartners(){
   try{ await Promise.all([loadCatalog(), loadMerchants()]); }catch(e){ return fail('تعذّر تحميل البيانات', e); }
-  const openQ = await db.from('order_items').select('merchant_id, prep_status, orders!inner(status)').not('merchant_id','is',null).in('orders.status',['new','confirmed']);
+  const openQ = await db.from('order_items').select('merchant_id, prep_status, orders!inner(status)').not('merchant_id','is',null).in('orders.status',['new','confirmed','shipping']);
   const pend = id => (openQ.data||[]).filter(r=>r.merchant_id===id && r.prep_status!=='ready').length;
   const ready = id => (openQ.data||[]).filter(r=>r.merchant_id===id && r.prep_status==='ready').length;
   const [{data,error},{data:logs}] = await Promise.all([
