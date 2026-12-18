@@ -407,7 +407,7 @@ async function renderStats(){
 
 /* ================== الطلبات ================== */
 async function renderOrders(){
-  let q=db.from('orders').select('id,total,status,created_at,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_status,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
+  let q=db.from('orders').select('id,total,status,created_at,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_proof,payment_status,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
   if(orderFilter==='paycheck') q=q.eq('payment_status','pending'); else if(orderFilter!=='all') q=q.eq('status',orderFilter);
   const [{ data, error }] = await Promise.all([q, loadMerchants(), CELEBS.length?null:loadCatalog()]);
   if(error) return fail('تعذّر تحميل الطلبات', error);
@@ -417,6 +417,7 @@ async function renderOrders(){
       ${opts.map(([k,l])=>`<option value="${k}" ${k===orderFilter?'selected':''}>${l}</option>`).join('')}
     </select><span style="color:var(--muted);font-weight:700">${data.length} طلب</span></div>
     ${data.length?data.map(orderCard).join(''):'<div class="empty">لا توجد طلبات</div>'}`;
+  loadProofs().catch(()=>{});
 }
 function orderCard(o){
   const PS={pending:['بانتظار التاجر','#b7791f'],preparing:['قيد التجهيز','#1f4e79'],ready:['جاهز للاستلام','#2E7D5B']};
@@ -439,8 +440,14 @@ function payRow(o){
   if(!o.payment_method||(o.payment_method==='cod'&&o.payment_status==='unpaid')) return '<div class="s" style="margin-top:4px">الدفع: عند الاستلام</div>';
   const st=PAYS[o.payment_status]||PAYS.unpaid;
   return `<div class="s" style="margin-top:8px;color:var(--ink)">الدفع: <b data-raw>${PAYN[o.payment_method]||''}</b> <span class="pill" style="background:${st[1]}">${st[0]}</span>${o.payment_ref?` · رقم العملية <b dir="ltr" style="font-family:monospace">${esc(o.payment_ref)}</b>`:''}</div>
-    ${o.payment_status==='pending'?`<p class="hint">افتح تطبيق <span data-raw>${PAYN[o.payment_method]}</span> وتأكّد أن مبلغ ${fmt(o.total)} وصل برقم العملية هذا.</p><div class="acts"><button class="sbtn pri" onclick="payConfirm('${o.id}',true)">وصل المبلغ</button><button class="sbtn dan" onclick="payConfirm('${o.id}',false)">لم يصل</button></div>`:''}
+    ${o.payment_proof?`<a class="proof" data-proof="${esc(o.payment_proof)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px"><img alt="صورة الدفع" style="max-width:160px;max-height:220px;border-radius:8px;border:1px solid var(--line,#ddd)"></a>`:''}
+    ${o.payment_status==='pending'?`<p class="hint">افتح تطبيق <span data-raw>${PAYN[o.payment_method]}</span> وتأكّد أن مبلغ ${fmt(o.total)} وصل كما في صورة الدفع.</p><div class="acts"><button class="sbtn pri" onclick="payConfirm('${o.id}',true)">وصل المبلغ</button><button class="sbtn dan" onclick="payConfirm('${o.id}',false)">لم يصل</button></div>`:''}
     ${o.payment_status==='paid'||o.payment_status==='rejected'?`<div class="acts"><button class="sbtn" onclick="payConfirm('${o.id}',${o.payment_status!=='paid'})">${o.payment_status==='paid'?'إلغاء تأكيد الدفع':'تأكيد الدفع'}</button></div>`:''}`;
+}
+async function loadProofs(){
+  const els=[...document.querySelectorAll('a.proof[data-proof]:not([href])')]; if(!els.length) return;
+  const { data } = await db.storage.from('payment-proofs').createSignedUrls(els.map(e=>e.dataset.proof), 3600);
+  (data||[]).forEach((d,i)=>{ if(d&&d.signedUrl){ els[i].href=d.signedUrl; els[i].querySelector('img').src=d.signedUrl; } });
 }
 async function payConfirm(id,ok){
   const { error } = await db.rpc('confirm_payment',{ p_order:id, p_ok:ok });

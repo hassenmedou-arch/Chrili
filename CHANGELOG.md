@@ -34,3 +34,5 @@
 - 2026-12-17 : الشعار على خلفية سوداء (C أبيض وش ذهبي)، في الواجهات والأيقونة
 - 2026-12-18 : [Testeur] traductions FR manquantes (statistiques et messages de l’espace influenceur, messages admin) + data-raw sur nom produit, panier, nom client et adresse
 - 2026-12-18 : [Designer] accueil : texte de la bannière aligné au début (AR/FR), voile sombre du bon côté en français, cartes de catégories et bouton FR moins gras
+- 2026-12-18 : الدفع بالتطبيقات البنكية: صورة شاشة للعملية بدل رقم العملية (تظهر للمدير في الطلب وفي رسالة واتساب)
+- 2026-12-18 : تذكير تلقائي: إذا بقي دفع دون تحقق 30 دقيقة، إشعار + واتساب للمدير (ثم كل 3 ساعات)، ورسالة «الدفع قيد التحقق» للزبون
