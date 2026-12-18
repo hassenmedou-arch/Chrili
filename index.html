@@ -340,6 +340,10 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .locbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;margin:6px 0 8px;border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font-size:14.5px;font-weight:500;font-family:inherit;cursor:pointer}
 .locbtn.on{background:var(--brand);color:#fff}
 .locview{display:block;text-align:center;font-size:13.5px;color:var(--brand);margin:-2px 0 10px}
+/* [Designer] accueil : bannière alignée au début, voile lisible en FR, cartes de catégories */
+.banner{align-items:flex-start}
+[dir=ltr] .banner.img::after{background:linear-gradient(90deg,rgba(20,24,22,.85),rgba(20,24,22,.25))}
+.catlist button{border-radius:16px}.catlist b{font-weight:600}.catlist span{font-size:13px}
 </style>
 </head>
 <body>
@@ -409,7 +413,7 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
     <div class="spacer"></div>
     <button class="icon-btn hidden" id="wsBtn" aria-label="واجهتي"></button>
     <span class="hidden" id="badge">0</span>
-    <button class="icon-btn" onclick="toggleLang()" title="Langue / اللغة" style="font:700 13px Montserrat,sans-serif;width:auto;padding:0 10px"><span data-raw id="langLbl">FR</span></button>
+    <button class="icon-btn" onclick="toggleLang()" title="Langue / اللغة" style="font:600 13px Montserrat,sans-serif;width:auto;padding:0 10px"><span data-raw id="langLbl">FR</span></button>
     <button class="icon-btn" onclick="askLogout()" title="خروج" aria-label="خروج"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg></button>
   </div></header>
 

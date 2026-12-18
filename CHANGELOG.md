@@ -33,3 +33,4 @@
 - 2026-12-17 : رجوع علامة C كما كانت (C أبيض على الأزرق الليلي)، مع بقاء اسم اشريلي بالذهبي في إطار أسود
 - 2026-12-17 : الشعار على خلفية سوداء (C أبيض وش ذهبي)، في الواجهات والأيقونة
 - 2026-12-18 : [Testeur] traductions FR manquantes (statistiques et messages de l’espace influenceur, messages admin) + data-raw sur nom produit, panier, nom client et adresse
+- 2026-12-18 : [Designer] accueil : texte de la bannière aligné au début (AR/FR), voile sombre du bon côté en français, cartes de catégories et bouton FR moins gras
