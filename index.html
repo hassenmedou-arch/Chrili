@@ -231,7 +231,7 @@ body.has-bar .wrap{padding-bottom:90px}
 
 /* ===== Unslop polish — direction: warm, confident, local (Nouakchott market & melhfa) =====
    Based on unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
-:root{--bg:#F7F3EA;--line:rgba(28,36,33,.09);--muted:#5E6A64;--faint:#8B938E;--r:16px;--shadow:0 1px 2px rgba(20,30,25,.06),0 4px 12px rgba(20,30,25,.05);--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--entry:#F7F3EA;--bg:#F7F3EA;--line:rgba(28,36,33,.09);--muted:#5E6A64;--faint:#8B938E;--r:16px;--shadow:0 1px 2px rgba(20,30,25,.06),0 4px 12px rgba(20,30,25,.05);--ease:cubic-bezier(.2,.7,.2,1)}
 body{line-height:1.6}
 h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .ic{flex-shrink:0;vertical-align:middle}
@@ -240,8 +240,9 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .tabs button,label,.btn,.chip,.back,.add,.pc .buy,.pc .add2,.sbar button,.banner .bt,.modal p,.modal .row2 button,.qty button,.qty span,.rm,.toast,.cg .nm,.pc .exc,.celeb .open{font-weight:500}
 #tabbar button.on{font-weight:500}
 /* auth: one calm surface, no washes */
-#auth{background:var(--brand2)}
-.auth-card{border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.2)}
+#auth{background:var(--entry)}
+#auth .logo-mark{background:#2E5AAC}
+.auth-card{border-radius:20px;border:1px solid var(--line);box-shadow:0 12px 32px rgba(20,33,61,.10)}
 .logo small{letter-spacing:2px}.top .logo small{letter-spacing:2px}
 /* spacing on the 4px grid */
 .hello{margin:24px 0 4px;font-size:22px}
@@ -352,7 +353,7 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 </head>
 <body>
 <!-- ===== شاشة التحميل ===== -->
-<div id="loading" style="min-height:100vh;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:20px;font-weight:700">جارٍ التحميل</div>
+<div id="loading" style="min-height:100vh;display:grid;place-items:center;background:var(--entry);color:var(--brand);font-size:20px;font-weight:700">جارٍ التحميل</div>
 
 <!-- ===== شاشة الدخول ===== -->
 <section id="auth" class="hidden">

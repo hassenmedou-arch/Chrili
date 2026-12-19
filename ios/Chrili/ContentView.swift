@@ -8,11 +8,12 @@ struct ContentView: View {
     static let brandGreen = Color(red: 20/255, green: 33/255, blue: 61/255)    // #14213D
     static let ivory = Color(red: 247/255, green: 243/255, blue: 234/255)      // #F7F3EA
     static let gold = Color(red: 227/255, green: 163/255, blue: 59/255)        // #E3A33B
+    static let entry = ivory   // خلفية التحميل = خلفية صفحة الدخول (#auth في index.html، رمادي فاتح)
 
     var body: some View {
         ZStack {
-            // قبل التحميل: أخضر اشريلي. بعده: نفس لون خلفية الموقع حول شريط الحالة والأسفل
-            (state.firstLoadDone && !state.offline ? Self.ivory : Self.brandGreen)
+            // قبل التحميل: نفس خلفية صفحة الدخول. بعده: لون خلفية الموقع. بدون اتصال: أزرق ليلي
+            (state.offline ? Self.brandGreen : (state.firstLoadDone ? Self.ivory : Self.entry))
                 .ignoresSafeArea()
 
             ChriliWebView(state: state)
@@ -22,13 +23,13 @@ struct ContentView: View {
                 VStack(spacing: 12) {
                     Text("اشريلي")
                         .font(.system(size: 40, weight: .semibold))
-                        .foregroundColor(Self.ivory)
+                        .foregroundColor(Self.brandGreen)
                     Text("CHRILI")
                         .font(.system(size: 15, weight: .medium))
                         .tracking(3)
                         .foregroundColor(Self.gold)
                     ProgressView()
-                        .tint(Self.ivory)
+                        .tint(Self.brandGreen)
                         .padding(.top, 12)
                 }
             }
