@@ -269,10 +269,11 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .verified{color:var(--brand)}
 /* storefront header: the moment + melhfa signature stripe */
 .shead::before{display:none}
-.shead{border-radius:var(--r);padding:0 24px;margin-bottom:16px;padding-bottom:12px}
+.shead{border-radius:var(--r);padding:20px 24px;margin-bottom:16px}
 .shead::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:
   repeating-linear-gradient(90deg,var(--gold) 0 12px,transparent 12px 16px,#2E7D6B 16px 20px,transparent 20px 24px);opacity:.9}
-.shead .nm{font-size:24px;font-weight:600}
+.shead .nm{font-size:24px;font-weight:600;line-height:1.35}
+@media(max-width:400px){.shead{padding:20px 16px;gap:12px}.shead .nm{font-size:20px}.shead .ph{width:112px;height:auto;align-self:flex-end}.shead .ph img{width:112px;height:112px;margin-bottom:0}}
 .shead .ph img{border-radius:20px;border:0;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .shead .shr{bottom:20px;right:24px;border-radius:12px}
 [dir=ltr] .shead .shr{right:auto;left:24px}
@@ -288,7 +289,7 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .pc .br{font-size:14px;margin-top:12px;color:var(--muted)}
 .pc .nm{color:var(--ink);margin-top:4px;min-height:44px}
 .pc .pr{font-size:14px;font-weight:600;margin:6px 0;font-variant-numeric:tabular-nums}
-.pc .buy,.pc .add2{border-radius:12px;height:44px;padding:0 8px}
+.pc .buy,.pc .add2{border-radius:12px;height:44px;padding:0 8px;line-height:1.25}
 .heart{border-color:var(--line);color:var(--muted);display:grid;place-items:center}
 .heart.on{color:#B0413E;border-color:rgba(176,65,62,.25);background:#FBF1EF}
 .step{border-width:1px}
@@ -835,13 +836,13 @@ function filterSheet(){
   const brands=[...new Set(ps.map(p=>p.brand).filter(Boolean))], cats=[...new Set(ps.map(p=>p.category).filter(Boolean))];
   const chip=(k,v,l)=>`<button class="${FLT[k]===v?'on':''}" onclick="FLT.${k}=FLT.${k}===${JSON.stringify(v).replace(/"/g,'&quot;')}?null:${JSON.stringify(v).replace(/"/g,'&quot;')};filterSheet()">${esc(l)}</button>`;
   sheetOpen(`<h3>تحديد البحث</h3>
-    ${brands.length?`<div style="font-weight:700">الماركة</div><div class="fchips">${brands.map(b=>chip('brand',b,b)).join('')}</div>`:''}
-    ${cats.length>1?`<div style="font-weight:700">القسم</div><div class="fchips">${cats.map(b=>chip('cat',b,b)).join('')}</div>`:''}
+    ${brands.length?`<div style="font-weight:600">الماركة</div><div class="fchips">${brands.map(b=>chip('brand',b,b)).join('')}</div>`:''}
+    ${cats.length>1?`<div style="font-weight:600">القسم</div><div class="fchips">${cats.map(b=>chip('cat',b,b)).join('')}</div>`:''}
     <div class="fchips"><button class="${FLT.fav?'on':''}" onclick="FLT.fav=!FLT.fav;filterSheet()">المفضّلة فقط</button>
       <button class="${FLT.stock?'on':''}" onclick="FLT.stock=!FLT.stock;filterSheet()">المتوفّر فقط</button></div>
     <div style="display:flex;gap:10px;margin-top:8px">
-      <button class="buy" style="flex:1;background:var(--brand);color:#fff;border-radius:10px;padding:12px;font-weight:800" onclick="closeSheet();renderStore(CUR)">عرض النتائج</button>
-      <button style="flex:1;border:1px solid #ddd;border-radius:10px;padding:12px;background:#fff;font-weight:700" onclick="FLT={brand:null,cat:null,fav:false,stock:false};closeSheet();renderStore(CUR)">مسح</button></div>`);
+      <button class="buy" style="flex:1;background:var(--brand);color:#fff;border-radius:10px;padding:12px;font-weight:600" onclick="closeSheet();renderStore(CUR)">عرض النتائج</button>
+      <button style="flex:1;border:1px solid #ddd;border-radius:10px;padding:12px;background:#fff;font-weight:600" onclick="FLT={brand:null,cat:null,fav:false,stock:false};closeSheet();renderStore(CUR)">مسح</button></div>`);
 }
 function prodImg(p, c){
   const col=colorOf(c);

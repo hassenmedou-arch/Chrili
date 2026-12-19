@@ -39,3 +39,4 @@
 - 2026-12-18 : حالة جديدة «في الطريق»: زر «استُلم وفي الطريق» للمدير وإشعار للزبون، ورسالة «يصلك طلبك خلال 24 ساعة» + زر تفعيل الإشعارات بعد الطلب
 - 2026-12-18 : قاعدة البيانات مفعّلة للدفع بصورة الشاشة، التذكير التلقائي كل 10 دقائق (pg_cron)، وحالة «في الطريق»
 - 2026-12-19 : [Testeur] ترجمات فرنسية ناقصة (لوحة الإدارة، «من واجهة»، صفحة المؤثّر) + data-raw لأسماء المنتجات في صفحة المؤثّر
+- 2026-12-19 : [Designer] vitrine star : en-tête avec marge haute, nom et photo réduits sous 400 px (plus de nom coupé ni de chevauchement avec le bouton partager), boutons produit sur 2 lignes plus nets, feuille de filtre moins grasse
