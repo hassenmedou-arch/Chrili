@@ -1,5 +1,16 @@
 /* Chrili — traductions du tableau de bord et de l’espace influenceur */
 window.CHRILI_FR_EXTRA = {
+"رقم Bankily": "Numéro Bankily",
+"رقم Masrvi": "Numéro Masrvi",
+"رقم Sedad": "Numéro Sedad",
+"، ثم": ", puis",
+"الباركود: أرقام وحروف فقط": "Code-barres : chiffres et lettres uniquement",
+"أضف مورّداً أولاً من تبويب «التجّار»": "Ajoutez d’abord un fournisseur depuis l’onglet « Marchands »",
+"اضغط «حذف» مرة ثانية للتأكيد": "Appuyez encore sur « Supprimer » pour confirmer",
+"تعذّر التأكيد:": "Échec de la confirmation :",
+"موظف (يدير الطلبات والمنتجات)": "Employé (gère les commandes et les produits)",
+"سعر الشراء من المورّد (اختياري، لا يراه إلا الإدارة)": "Prix d’achat fournisseur (facultatif, visible seulement par l’admin)",
+"سعر خاص لهذا المؤثّر (اتركه فارغاً = السعر الأساسي)": "Prix spécial pour cet influenceur (vide = prix de base)",
 "منتجاتي": "Mes produits",
 "مبيعاتي": "Mes ventes",
 "،": ",",

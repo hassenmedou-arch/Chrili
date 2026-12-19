@@ -253,7 +253,7 @@ function render(){
         ${closed?`<span class="pill" style="background:${o.st==='cancelled'?'var(--danger)':'#777'}">${o.st==='cancelled'?'ملغى — لا تجهّزه':OST[o.st]}</span>`:''}</div>
       ${o.items.map(i => `<div class="item">
           ${i.image_url?`<img class="thumb" src="${esc(i.image_url)}" alt="">`:'<div class="thumb"><svg width="45%" height="45%" viewBox="0 0 24 24" fill="none" stroke="#9A9080" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>'}
-          <div style="flex:1;min-width:0"><div class="iname">${esc(i.product_name)}</div>
+          <div style="flex:1;min-width:0"><div class="iname" data-raw>${esc(i.product_name)}</div>
             ${i.influencer_name?`<div class="time">من واجهة ${esc(i.influencer_name)}${i.ref_code?` · <span dir="ltr" style="font-family:monospace">${esc(i.ref_code)}</span>`:''}</div>`:''}
             <span class="pill" style="background:${PREP[i.prep_status][1]}">${PREP[i.prep_status][0]}</span></div>
           <div class="qty">×${i.qty}</div></div>
@@ -426,7 +426,7 @@ async function startPreview(user){
     PREVIEW = { merch: mm ? mm.id : null, celeb: id, name: x.name };
     celebId = id; show('views', true);
   } else { show('views', false); show('vProducts', false); show('vSales', false); return; }
-  $('hello').insertAdjacentHTML('beforeend', `<div class="hello">${esc(PREVIEW.name)}</div>`);
+  $('hello').insertAdjacentHTML('beforeend', `<div class="hello" data-raw>${esc(PREVIEW.name)}</div>`);
   setView('products');
 }
 

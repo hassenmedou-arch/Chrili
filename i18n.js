@@ -76,7 +76,7 @@
     'عرض النتائج': 'Voir les résultats', 'لا توجد نتائج لهذا الاختيار': 'Aucun résultat pour cette sélection', 'المفضّلة': 'Favoris',
     'حصري': 'Exclusif', 'نفدت الكمية': 'Épuisé', 'غير متوفّر': 'Indisponible', 'متوفّر': 'En stock',
     '+ أضف إلى السلة': '+ Ajouter au panier', '+ السلة': '+ Panier', 'اشترِ الآن': 'Acheter maintenant',
-    'رقم المنتج:': 'Réf. produit :', '⭐ من واجهة': '⭐ Vitrine de', 'التوصيل': 'Livraison', '· مجاني فوق': '· gratuite dès',
+    'رقم المنتج:': 'Réf. produit :', '⭐ من واجهة': '⭐ Vitrine de', 'من واجهة': 'Vitrine de', 'التوصيل': 'Livraison', '· مجاني فوق': '· gratuite dès',
     'تم نسخ رابط الواجهة': 'Lien de la vitrine copié', 'لا توجد كمية إضافية من هذا المنتج': 'Pas de stock supplémentaire pour ce produit',
     'أُضيف «': 'Ajouté : « ', '» — تابع التسوّق أو افتح السلة': ' » — continuez vos achats ou ouvrez le panier',
     'تمت إضافة «': 'Ajouté : « ', '» إلى السلة': ' » au panier', '✓ في السلة (': '✓ Dans le panier (',
