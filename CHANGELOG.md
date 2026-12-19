@@ -40,3 +40,4 @@
 - 2026-12-18 : قاعدة البيانات مفعّلة للدفع بصورة الشاشة، التذكير التلقائي كل 10 دقائق (pg_cron)، وحالة «في الطريق»
 - 2026-12-19 : [Testeur] ترجمات فرنسية ناقصة (لوحة الإدارة، «من واجهة»، صفحة المؤثّر) + data-raw لأسماء المنتجات في صفحة المؤثّر
 - 2026-12-19 : [Designer] vitrine star : en-tête avec marge haute, nom et photo réduits sous 400 px (plus de nom coupé ni de chevauchement avec le bouton partager), boutons produit sur 2 lignes plus nets, feuille de filtre moins grasse
+- 2026-12-19 : annulation auto à 48 h des commandes payables par application sans paiement (le stock revient, relance WhatsApp dans l'admin, délai affiché au client) ; formulaire « Devenir star » (compte → admin, onglet Stars) ; initiale pour les stars sans photo et chiffres isolés sous chaque star ; le bouton « payer par application » ne s'affiche plus pour le paiement à la livraison

@@ -407,7 +407,7 @@ async function renderStats(){
 
 /* ================== الطلبات ================== */
 async function renderOrders(){
-  let q=db.from('orders').select('id,total,status,created_at,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_proof,payment_status,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
+  let q=db.from('orders').select('id,total,status,created_at,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_proof,payment_status,payment_submitted_at,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
   if(orderFilter==='paycheck') q=q.eq('payment_status','pending'); else if(orderFilter!=='all') q=q.eq('status',orderFilter);
   const [{ data, error }] = await Promise.all([q, loadMerchants(), CELEBS.length?null:loadCatalog()]);
   if(error) return fail('تعذّر تحميل الطلبات', error);
@@ -431,10 +431,20 @@ function orderCard(o){
     <div class="s" style="color:var(--ink);margin-top:8px">${items}</div>
     <div class="hd" style="margin-top:8px"><span class="t">الإجمالي</span><span class="t" style="color:var(--brand)">${fmt(o.total)}</span></div>
     ${payRow(o)}
+    ${waRemind(o)}
     ${next.length?`<div class="acts">${next.map(([s,l,c])=>`<button class="sbtn ${c}" onclick="setStatus('${o.id}','${s}')">${l}</button>`).join('')}</div>`:''}
   </div>`;
 }
 const PAYN={cod:'عند الاستلام',bankily:'Bankily',masrvi:'Masrvi',sedad:'Sedad'};
+function waRemind(o){
+  if(o.status!=='new'||!['bankily','masrvi','sedad'].includes(o.payment_method)||!['unpaid','rejected'].includes(o.payment_status)) return '';
+  const t0=Math.max(new Date(o.created_at).getTime(),o.payment_submitted_at?new Date(o.payment_submitted_at).getTime():0);
+  const left=Math.max(0,Math.ceil((t0+48*3600e3-Date.now())/3600e3));
+  const ph=String(o.phone||'').replace(/\D/g,'').slice(-8);
+  const txt=`السلام عليكم، طلبك ${shortId(o.id)} في اشريلي بمبلغ ${Number(o.total).toLocaleString('fr-FR')} أوقية ينتظر الدفع عبر ${PAYN[o.payment_method]}. أرسل صورة الدفع من صفحة «طلباتي» في التطبيق، وإلا يُلغى الطلب تلقائياً بعد 48 ساعة من الطلب. شكراً لك.`;
+  return `<p class="hint">${o.payment_status==='rejected'?'الدفع مرفوض.':'لم يرسل الزبون صورة الدفع بعد.'} يُلغى الطلب تلقائياً ويعود المخزون بعد ${left} ساعة تقريباً.</p>
+    ${ph.length===8?`<div class="acts"><a class="sbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/222${ph}?text=${encodeURIComponent(txt)}">ذكّره عبر واتساب</a></div>`:''}`;
+}
 const PAYS={unpaid:['غير مدفوع','#8B938E'],pending:['تحقّق من الدفع','#b7791f'],paid:['مدفوع','#2E7D5B'],rejected:['الدفع مرفوض','#c0392b']};
 function payRow(o){
   if(!o.payment_method||(o.payment_method==='cod'&&o.payment_status==='unpaid')) return '<div class="s" style="margin-top:4px">الدفع: عند الاستلام</div>';
@@ -741,7 +751,10 @@ function editListing(l){
 async function renderCelebs(){
   try{ await loadCatalog(); }catch(e){ return fail('تعذّر تحميل المشاهير', e); }
   const count=id=>PRODUCTS.filter(p=>p.celebrity_id===id).length;
+  let apps=[]; try{ const r=await db.rpc('admin_star_applications'); if(!r.error) apps=r.data||[]; }catch(e){}
+  window.STAR_APPS=apps;
   $('main').innerHTML=`
+    ${starAppsHtml(apps)}
     <div class="toolbar"><button class="sbtn pri" onclick="editCeleb()">+ مشهور جديد</button>
       <span style="color:var(--muted);font-weight:700">${CELEBS.length} مشهور</span></div>
     ${CELEBS.map(c=>`<div class="card"><div class="hd" style="justify-content:flex-start;gap:12px">
@@ -758,8 +771,31 @@ async function renderCelebs(){
         <button class="sbtn dan" onclick="delRow('celebrities','${c.id}')">حذف</button></div></div>`).join('')
       || '<div class="empty">لا يوجد مشاهير بعد</div>'}`;
 }
+const SAP={snapchat:'Snapchat',tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',other:'أخرى'};
+const SAF={'lt1k':'أقل من 1000','1k-10k':'1000 إلى 10 آلاف','10k-50k':'10 آلاف إلى 50 ألف','50k-200k':'50 ألف إلى 200 ألف','gt200k':'أكثر من 200 ألف'};
+function starAppsHtml(apps){
+  const pend=apps.filter(a=>a.status==='pending');
+  if(!pend.length) return '';
+  return `<h3 style="margin:0 0 8px">طلبات «كن نجماً» (${pend.length})</h3>`+pend.map(a=>{ const ph=String(a.phone||'').replace(/\D/g,'').slice(-8); return `<div class="card">
+    <div class="hd"><span class="t" data-raw>${esc(a.full_name||'—')}</span><span class="s">${new Date(a.created_at).toLocaleDateString('fr-FR')}</span></div>
+    <div class="s"><b data-raw>${esc(SAP[a.platform]||a.platform)}</b> · <span dir="ltr" data-raw>${esc(a.handle)}</span> · ${esc(SAF[a.followers]||'')} متابع${a.category?` · <span data-raw>${esc(a.category)}</span>`:''} · <span dir="ltr">${esc(a.phone||'')}</span></div>
+    ${a.message?`<div class="s" style="color:var(--ink);margin-top:6px" data-raw>${esc(a.message)}</div>`:''}
+    <div class="acts">${ph.length===8?`<a class="sbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/222${ph}">واتساب</a>`:''}
+      <button class="sbtn pri" onclick="starAppReview('${a.id}',true)">قبول وإنشاء واجهته</button>
+      <button class="sbtn dan" onclick="starAppReview('${a.id}',false)">رفض</button></div></div>`; }).join('');
+}
+async function starAppReview(id,ok){
+  const a=(window.STAR_APPS||[]).find(x=>x.id===id);
+  const { error } = await db.rpc('review_star_application',{ p_id:id, p_accept:ok });
+  if(error) return toast('تعذّر: '+error.message);
+  if(!ok){ toast('تم رفض الطلب'); return go('celebs'); }
+  toast('تم قبول الطلب، أكمل بيانات واجهته');
+  window.CELEB_PREFILL=a?{ name:a.full_name||'', category:a.category||'', followers:'' }:null;
+  go('celebs'); setTimeout(()=>editCeleb(),300);
+}
 function editCeleb(id){
-  const c=id?CELEBS.find(x=>x.id===id):{name:'',bio:'',category:'',followers:'',active:true,avatar_url:''};
+  const pre=(!id&&window.CELEB_PREFILL)||{}; window.CELEB_PREFILL=null;
+  const c=id?CELEBS.find(x=>x.id===id):Object.assign({name:'',bio:'',category:'',followers:'',active:true,avatar_url:''},pre);
   const cats=[...new Set(CELEBS.map(x=>x.category).filter(Boolean))];
   sheet(`<h3>${id?'تعديل مشهور':'مشهور جديد'}</h3>
     <label>الاسم (بالعربية)</label><input class="field" id="fName" value="${esc(c.name)}">

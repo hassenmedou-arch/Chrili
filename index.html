@@ -177,6 +177,9 @@ body.has-tabs #cartBar{bottom:62px}
 .cg .ph{aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,var(--tile),#E4DCCB);display:grid;place-items:center;position:relative}
 .cg .ph img{width:100%;height:100%;object-fit:cover}
 .cg .ph .em{font-size:52px}
+.ini{display:grid;place-items:center;border-radius:50%;background:var(--brand);color:var(--gold);font-weight:600;line-height:1;aspect-ratio:1}
+.cg .ph .ini{width:56%;font-size:34px}
+.shead .ph .ini{width:120px;margin-bottom:20px;font-size:48px;border-radius:24px}
 .cg .ph .vf{position:absolute;top:6px;left:6px;background:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px;color:#1d9bf0;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .cg .nm{font-size:14px;font-weight:700;margin-top:8px;line-height:1.4}
 .cg .mt{font-size:11.5px;color:var(--muted);margin-top:2px}
@@ -746,9 +749,9 @@ function renderBanner(){
 }
 const celebCard=c=>{ const n=PRODUCTS.filter(p=>p.celebrity_id===c.id).length; return `
       <button class="cg" onclick="go('store','${c.id}')">
-        <div class="ph">${c.avatar_url?`<img src="${esc(c.avatar_url)}" alt="" loading="lazy">`:`<span class="em">${emojiOf(c)}</span>`}<span class="vf"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span></div>
+        <div class="ph">${c.avatar_url?`<img src="${esc(c.avatar_url)}" alt="" loading="lazy">`:initialOf(c)}<span class="vf"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></span></div>
         <div class="nm">${esc(c.name)}</div>
-        <div class="mt">${n} منتج${c.followers?' · '+esc(c.followers):''}</div>
+        <div class="mt"><bdi>${n}</bdi> منتج${c.followers?` · <bdi data-raw>${esc(c.followers)}</bdi>`:''}</div>
       </button>`; };
 function renderCelebs(){
   document.getElementById('celebsBody').innerHTML = CELEBS.length?`<div class="cgrid">${CELEBS.map(celebCard).join('')}</div>`:`<div class="empty">لا يوجد مشاهير بعد</div>`;
@@ -786,7 +789,8 @@ function renderHome(){ loadFav(); renderBanner();
   if(!CELEBS.length) html=`<div class="empty">لا توجد واجهات بعد</div>`;
   document.getElementById('homeBody').innerHTML=html||`<div class="empty">لا توجد نتائج لبحثك</div>`;
 }
-function avatar(c){ return c.avatar_url ? `<img src="${esc(c.avatar_url)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : emojiOf(c); }
+const initialOf=c=>{ const n=String((window.CHRILI_LANG==='fr'&&c.name_fr)||c.name||'').trim(); return n?`<span class="ini" data-raw aria-hidden="true">${esc([...n][0].toUpperCase())}</span>`:emojiOf(c); };
+function avatar(c){ return c.avatar_url ? `<img src="${esc(c.avatar_url)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : initialOf(c); }
 
 /* ================== واجهة المشهور ================== */
 let SORT='new', FLT={brand:null,cat:null,fav:false,stock:false}, CUR=null;
@@ -814,7 +818,7 @@ function renderStore(id){
       <div><div class="nm">${esc(c.name)} <span class="verified"></span></div>
         <div class="sub"><span data-raw>${esc(c.bio||'')}</span><br>${c.followers?esc(c.followers)+' متابع · ':''}${all.length} منتج</div>
         <button class="follow ${FOLLOWS.has(c.id)?'on':''}" onclick="toggleFollow('${c.id}',this)">${FOLLOWS.has(c.id)?'تتابعه':'متابعة'}</button></div>
-      <div class="ph">${c.avatar_url?`<img src="${esc(c.avatar_url)}" alt="">`:`<div style="font-size:70px;margin-bottom:20px">${emojiOf(c)}</div>`}</div>
+      <div class="ph">${c.avatar_url?`<img src="${esc(c.avatar_url)}" alt="">`:initialOf(c)}</div>
     </div>
     <div class="sbar"><button onclick="sortSheet()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg> رتّب</button><button onclick="filterSheet()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> تصفية${active?'<span class="dot"></span>':''}</button></div>
     ${prods.length?`<div class="pgrid">${prods.map(prodCard).join('')}</div>`:`<div class="empty">${all.length?'لا توجد نتائج لهذا الاختيار':'لا توجد منتجات بعد'}</div>`}`;
@@ -1069,6 +1073,7 @@ async function checkout(){
   const { data: orderId, error } = await db.rpc('place_order', { items, p_address: addr });
   if(error){ reportError('checkout: '+error.message); busy('coBtn',false,'تأكيد الطلب'); return toast('تعذّر تسجيل الطلب: '+error.message); }
   if(window.LOC){ try{ await db.rpc('set_order_location',{ p_order:orderId, p_lat:window.LOC.lat, p_lng:window.LOC.lng, p_acc:window.LOC.acc }); }catch(e){ reportError('set_order_location: '+e.message); } }
+  if(PAYM!=='cod' && PAY[PAYM]){ try{ await db.rpc('set_pay_intent',{ p_order:orderId, p_method:PAYM }); }catch(e){ reportError('set_pay_intent: '+(e.message||e)); } }
   const { data: order } = await db.from('orders').select('total').eq('id',orderId).single();
   cart={}; saveCart(); window.ADDR=''; window.LOC=null;
   try{ db.functions.invoke('push',{ body:{ action:'new_order', order_id:orderId } }); }catch(e){}
@@ -1077,7 +1082,7 @@ async function checkout(){
     <p>رقم الطلب: <b>${orderId.slice(0,8).toUpperCase()}</b><br>${order?'المبلغ: <b>'+fmt(order.total)+'</b><br>':''}${wallet?'':'سنتصل بك على الرقم '+esc(me.phone)+' لتأكيد التوصيل.'}</p>
     <div class="d24" style="margin:10px auto 0;padding:10px 12px;border-radius:12px;background:var(--brand-soft,#eef2f8);color:var(--ink);font-weight:600;font-size:14.5px;max-width:340px">يصلك طلبك خلال 24 ساعة. سنرسل لك إشعاراً عندما يُستلم ويكون في الطريق إليك.</div>
     ${pushState()==='off'?`<button class="back" id="pushBtn" style="margin-top:8px" onclick="enablePush(false)">فعّل الإشعارات لتتابع طلبك</button>`:''}
-    ${wallet?payBoxHtml(orderId,order.total,PAYM):''}
+    ${wallet?payBoxHtml(orderId,order.total,PAYM)+'<div class="hint" style="margin-top:8px;color:var(--muted);font-size:13.5px">أرسل صورة الدفع خلال 48 ساعة، وإلا يُلغى الطلب تلقائياً.</div>':''}
     <button class="btn" style="${wallet?'background:#fff;color:var(--brand);border:1px solid var(--brand)':''}" onclick="go('orders')">عرض طلباتي</button>`;
   go('done');
 }
@@ -1089,8 +1094,34 @@ function renderAccount(){
   b.innerHTML=`<div class="row" style="color:var(--ink)"><span>الاسم</span><b data-raw>${esc(me.name)}</b></div>
     <div class="row" style="color:var(--ink)"><span>الهاتف</span><b dir="ltr">${esc(me.phone)}</b></div>
     ${pushState()==='no'?'':`<div class="row" style="color:var(--ink)"><span>إشعارات الطلبات والجديد</span><button class="follow" id="pushBtn" onclick="enablePush(true)">${pushState()==='on'?'مفعّلة':'تفعيل'}</button></div>`}
+    ${me.role==='celebrity'?'':`<div class="row" style="color:var(--ink)"><span>أنت مؤثّر وتريد واجهتك في اشريلي؟</span><button class="follow" onclick="starApplySheet()">كن نجماً</button></div>`}
     <div class="row"><a href="privacy.html" target="_blank" style="color:var(--brand)">سياسة الخصوصية</a></div>
     <button onclick="deleteAccountSheet()" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;background:#fff;border:1.5px solid #c0392b;color:#c0392b;font-weight:600">حذف حسابي</button>`;
+}
+const STAR_PLAT={snapchat:'Snapchat',tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',other:'أخرى'};
+const STAR_FOL={'lt1k':'أقل من 1000','1k-10k':'من 1000 إلى 10 آلاف','10k-50k':'من 10 آلاف إلى 50 ألف','50k-200k':'من 50 ألف إلى 200 ألف','gt200k':'أكثر من 200 ألف'};
+async function starApplySheet(){
+  const { data: prev } = await db.from('star_applications').select('status,created_at').order('created_at',{ascending:false}).limit(1);
+  const last=(prev||[])[0];
+  if(last&&last.status==='pending') return sheetOpen(`<h3>طلبك قيد المراجعة</h3><p style="line-height:1.9">استلمنا طلبك، وسنتصل بك على رقمك بعد مراجعته.</p><button class="btn" onclick="closeSheet()">حسناً</button>`);
+  if(last&&last.status==='accepted') return sheetOpen(`<h3>تم قبول طلبك</h3><p style="line-height:1.9">سنتصل بك لتجهيز واجهتك في اشريلي.</p><button class="btn" onclick="closeSheet()">حسناً</button>`);
+  sheetOpen(`<h3>كن نجماً في اشريلي</h3>
+    <p style="line-height:1.8;font-size:14.5px;color:var(--muted);margin-bottom:8px">اعرض المنتجات التي تحبها في واجهتك، واربح عمولة على كل بيع. نراجع طلبك ونتصل بك على رقمك.</p>
+    <label>المنصة الرئيسية</label><select class="field" id="saPlat">${Object.entries(STAR_PLAT).map(([k,v])=>`<option value="${k}" ${['other'].includes(k)?'':'data-raw'}>${v}</option>`).join('')}</select>
+    <label>اسم حسابك على المنصة</label><input class="field" id="saHandle" dir="ltr" maxlength="80" placeholder="@...">
+    <label>عدد المتابعين</label><select class="field" id="saFol">${Object.entries(STAR_FOL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+    <label>مجالك (اختياري)</label><input class="field" id="saCat" maxlength="80" placeholder="موضة، تجميل، رياضة...">
+    <label>كلمة عنك (اختياري)</label><textarea class="field" id="saMsg" maxlength="600" rows="3"></textarea>
+    <button class="btn" id="saBtn" onclick="starApplySend()">أرسل طلبي</button>
+    <button onclick="closeSheet()" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;background:#f4f1ea;font-weight:600">إلغاء</button>`);
+}
+async function starApplySend(){
+  const v=id=>document.getElementById(id).value.trim();
+  const handle=v('saHandle'); if(handle.length<2) return toast('اكتب اسم حسابك على المنصة');
+  busy('saBtn',true);
+  const { error } = await db.from('star_applications').insert({ platform:v('saPlat'), handle, followers:v('saFol'), category:v('saCat')||null, message:v('saMsg')||null });
+  if(error){ reportError('star_apply: '+error.message); busy('saBtn',false,'أرسل طلبي'); return toast(error.code==='23505'?'لديك طلب قيد المراجعة':'تعذّر الإرسال'); }
+  closeSheet(); toast('شكراً، استلمنا طلبك وسنتصل بك');
 }
 function deleteAccountSheet(){
   sheetOpen(`<h3 style="color:#c0392b">حذف الحساب نهائياً</h3>
@@ -1137,7 +1168,8 @@ async function renderOrders(){
       <div class="row total"><span>الإجمالي</span><span>${fmt(o.total)}</span></div>
       ${['new','confirmed'].includes(o.status)?`<div class="row" style="color:var(--ink);font-weight:600"><span>التوصيل خلال 24 ساعة</span></div>`:o.status==='shipping'?`<div class="row" style="color:#6b3fa0;font-weight:600"><span>استلمنا طلبك وهو في الطريق إليك</span></div>`:''}
       ${o.payment_method!=='cod'||o.payment_status!=='unpaid'?`<div class="row"><span data-raw>${PAY_NAMES[o.payment_method]||''}</span><span class="pst" style="background:${(PAY_ST[o.payment_status]||PAY_ST.unpaid)[1]}22;color:${(PAY_ST[o.payment_status]||PAY_ST.unpaid)[1]}">${(PAY_ST[o.payment_status]||PAY_ST.unpaid)[0]}</span></div>`:''}
-      ${o.status==='new'&&['unpaid','rejected'].includes(o.payment_status)&&Object.keys(PAY).length?`<button class="back" style="margin-top:8px" onclick="payLater('${o.id}',${Number(o.total)})">ادفع الآن بالتطبيق البنكي</button><div id="pl_${o.id}"></div>`:''}
+      ${o.status==='new'&&o.payment_method!=='cod'&&['unpaid','rejected'].includes(o.payment_status)&&Object.keys(PAY).length?`<button class="back" style="margin-top:8px" onclick="payLater('${o.id}',${Number(o.total)})">ادفع الآن بالتطبيق البنكي</button><div id="pl_${o.id}"></div>`:''}
+      ${o.status==='new'&&o.payment_method!=='cod'&&['unpaid','rejected'].includes(o.payment_status)?`<div class="hint" style="margin-top:6px;color:var(--muted);font-size:13.5px">إذا لم يصلنا الدفع خلال 48 ساعة، يُلغى الطلب تلقائياً.</div>`:''}
     </div>`; }).join('');
 }
 
