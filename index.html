@@ -902,7 +902,7 @@ async function openProd(id){
     <div class="br" style="font-weight:800;font-size:17px;margin-top:12px">${esc(p.brand||'')}</div>
     <div data-raw style="font-size:16px;margin-top:4px;line-height:1.6">${esc(p.name)}</div>
     <div class="meta">${shortCode(p)?`<span>رقم المنتج: <b dir="ltr">${shortCode(p)}</b></span>`:''}${p.category?`<span>${esc(p.category)}</span>`:''}
-      <span>من واجهة ${esc(c.name)}</span>${isExclusive(p)?'<span>حصري</span>':''}
+      <span>من واجهة <span data-raw>${esc(c.name)}</span></span>${isExclusive(p)?'<span>حصري</span>':''}
       <span style="background:${out?'#fde8e8':p.stock<=3?'#fff3d6':'#e3f2ea'}">${out?'نفدت الكمية':p.stock<=3?'آخر '+p.stock+' قطع':'متوفّر'}</span></div>
     <div class="pr" style="font-size:17px;font-weight:600;margin:12px 0 4px;font-family:Montserrat,Tajawal,sans-serif">${Number(p.price).toLocaleString('fr-FR')} <small style="font-size:13px;color:var(--muted)">MRU</small></div>
     <div style="font-size:12.5px;color:var(--muted)">التوصيل ${SHIP.fee} أوقية${SHIP.free?' · مجاني فوق '+Number(SHIP.free).toLocaleString('fr-FR'):''}</div>
