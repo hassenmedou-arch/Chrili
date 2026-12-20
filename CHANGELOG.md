@@ -43,3 +43,4 @@
 - 2026-12-19 : annulation auto à 48 h des commandes payables par application sans paiement (le stock revient, relance WhatsApp dans l'admin, délai affiché au client) ; formulaire « Devenir star » (compte → admin, onglet Stars) ; initiale pour les stars sans photo et chiffres isolés sous chaque star ; le bouton « payer par application » ne s'affiche plus pour le paiement à la livraison
 - 2026-12-19 : صفحة الدخول وشاشة التحميل بخلفية رمادية فاتحة بدل الأزرق الليلي، ومربع الشعار في صفحة الدخول أزرق فاتح
 - 2026-12-20 : [Testeur] traductions FR ajoutées (« Échec : » pour les erreurs, consigne de vérification du paiement dans l'admin) ; nom de la star en data-raw dans la fiche produit ; cache chrili-v64
+- 2026-12-20 : [Designer] fiche produit : marque et boutons d'achat en graisse 600 (au lieu de 700–800), étiquettes à 13 px, boutons « اشترِ الآن » et « + السلة » grisés quand le produit est épuisé, description en couleur d'encre ; cache chrili-v65
