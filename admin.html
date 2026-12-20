@@ -368,13 +368,15 @@ async function editShipping(){
   };
 }
 async function renderStats(){
-  const [u, o, p, c, er] = await Promise.all([
+  const [u, o, p, c, er, ab] = await Promise.all([
     me.role==='admin' ? db.from('profiles').select('id',{count:'exact',head:true}) : Promise.resolve({count:null}),
     db.from('orders').select('total,status,created_at,payment_status'),
     fetchAll(()=>db.from('products').select('id,stock,active').order('id')),
     db.from('celebrities').select('id',{count:'exact',head:true}),
-    me.role==='admin' ? db.from('app_errors').select('id',{count:'exact',head:true}).gte('created_at', new Date(Date.now()-7*864e5).toISOString()) : Promise.resolve({count:null})
+    me.role==='admin' ? db.from('app_errors').select('id',{count:'exact',head:true}).gte('created_at', new Date(Date.now()-7*864e5).toISOString()) : Promise.resolve({count:null}),
+    db.rpc('admin_abandoned_carts').then(r=>r, ()=>({data:[]}))
   ]);
+  window.ABANDONED=(ab&&!ab.error&&ab.data)||[];
   if(o.error) return fail('تعذّر تحميل الإحصاءات', o.error);
   const orders=o.data, valid=orders.filter(x=>x.status!=='cancelled');
   const sales=valid.reduce((a,x)=>a+Number(x.total),0);
@@ -402,12 +404,26 @@ async function renderStats(){
       <div class="stat"><div class="k">مخزون منخفض (3 أو أقل)</div><div class="v" style="color:${low?'var(--danger)':'var(--ink)'}">${low}</div></div>
     </div>
     ${payN?`<button class="btn" style="max-width:320px;background:#b7791f" onclick="orderFilter='paycheck';go('orders')">دفعات تنتظر التحقق (${payN})</button>`:''}
-    ${newN?`<button class="btn" style="max-width:320px" onclick="orderFilter='new';go('orders')">عرض الطلبات الجديدة (${newN})</button>`:''}`;
+    ${newN?`<button class="btn" style="max-width:320px" onclick="orderFilter='new';go('orders')">عرض الطلبات الجديدة (${newN})</button>`:''}
+    ${ABANDONED.length?`<button class="btn" style="max-width:320px;background:#fff;color:var(--brand);border:1px solid var(--brand);margin-top:8px" onclick="abandonedSheet()">سلات متروكة (${ABANDONED.length}) · ${fmt(ABANDONED.reduce((a,x)=>a+Number(x.value),0))}</button>`:''}`;
+}
+/* سلات متروكة: زبون أضاف منتجات ولم يطلب منذ ساعة أو أكثر (آخر 7 أيام). يصله إشعار تلقائي بعد ساعتين. */
+function abandonedSheet(){
+  const fr=window.CHRILI_LANG==='fr';
+  const ago=d=>{ const m=Math.round((Date.now()-new Date(d).getTime())/60e3), [v,u]=m<60?[m,fr?'min':'د']:m<1440?[Math.floor(m/60),fr?'h':'س']:[Math.floor(m/1440),fr?'j':'ي']; return (fr?'il y a ':'منذ ')+v+' '+u; };
+  sheet(`<h3>سلات متروكة</h3>
+    <p class="hint">زبائن أضافوا منتجات إلى السلة ولم يكملوا الطلب. يصلهم إشعار تذكير تلقائي بعد ساعتين (إن فعّلوا الإشعارات). يمكنك أيضاً مراسلتهم عبر واتساب.</p>
+    ${ABANDONED.map(a=>{ const ph=String(a.phone||'').replace(/\D/g,'').slice(-8);
+      const txt=`السلام عليكم، تركت في سلتك على اشريلي ${a.n} منتج بقيمة ${Number(a.value).toLocaleString('fr-FR')} أوقية. هل تحتاج مساعدة لإكمال الطلب؟ التوصيل خلال 24 ساعة.`;
+      return `<div class="card"><div class="hd"><span class="t" data-raw>${esc(a.full_name||'—')}</span><span class="t">${fmt(a.value)}</span></div>
+        <div class="s">${a.n} <span>قطعة</span> · <span>${ago(a.updated_at)}</span>${a.reminded_at?' · <span class="pill" style="background:#2E7D5B">ذُكّر بإشعار</span>':''}</div>
+        ${ph.length===8?`<div class="acts"><a class="sbtn" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/222${ph}?text=${encodeURIComponent(txt)}">ذكّره عبر واتساب</a></div>`:''}</div>`; }).join('')}
+    <button class="btn" style="background:var(--bg);color:var(--ink);margin-top:10px" onclick="closeSheet()">إغلاق</button>`);
 }
 
 /* ================== الطلبات ================== */
 async function renderOrders(){
-  let q=db.from('orders').select('id,total,status,created_at,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_proof,payment_status,payment_submitted_at,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
+  let q=db.from('orders').select('id,total,status,created_at,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_proof,payment_status,payment_submitted_at,discount,promo_code,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
   if(orderFilter==='paycheck') q=q.eq('payment_status','pending'); else if(orderFilter!=='all') q=q.eq('status',orderFilter);
   const [{ data, error }] = await Promise.all([q, loadMerchants(), CELEBS.length?null:loadCatalog()]);
   if(error) return fail('تعذّر تحميل الطلبات', error);
@@ -429,6 +445,7 @@ function orderCard(o){
     <div class="hd"><span class="t">طلب ${shortId(o.id)}</span>${pill(o.status)}</div>
     <div class="s">${esc(o.customer_name||o.profiles?.full_name||'')} · ${esc(o.phone||'')}${o.profiles&&o.profiles.phone_verified===false?' <span class="pill" style="background:#b7791f">رقم غير مؤكّد — اتصل قبل التوصيل</span>':''}<br><span data-raw>${esc(o.address||'—')}</span>${o.delivery_lat!=null?`<br><a class="sbtn" style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${o.delivery_lat},${o.delivery_lng}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>فتح الموقع في Google Maps</a>${o.delivery_accuracy>150?' <span class="pill" style="background:#b7791f">موقع تقريبي</span>':''}`:''}<br>${day(o.created_at)}</div>
     <div class="s" style="color:var(--ink);margin-top:8px">${items}</div>
+    ${Number(o.discount)>0?`<div class="s" style="margin-top:8px;color:#2E7D5B">تخفيض بكود <b dir="ltr" style="font-family:monospace">${esc(o.promo_code||'')}</b>: − ${fmt(o.discount)}</div>`:''}
     <div class="hd" style="margin-top:8px"><span class="t">الإجمالي</span><span class="t" style="color:var(--brand)">${fmt(o.total)}</span></div>
     ${payRow(o)}
     ${waRemind(o)}
@@ -760,7 +777,7 @@ async function renderCelebs(){
     ${CELEBS.map(c=>`<div class="card"><div class="hd" style="justify-content:flex-start;gap:12px">
         ${c.avatar_url?`<img class="thumb" style="border-radius:50%" src="${esc(c.avatar_url)}" alt="">`:'<div class="thumb" style="border-radius:50%"><svg width="50%" height="50%" viewBox="0 0 24 24" fill="none" stroke="#9A9080" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>'}
         <div style="flex:1;min-width:0"><div class="t"><span data-raw>${esc(c.name)}</span> ${c.active?'':'<span class="pill" style="background:#999">مخفي</span>'}</div>
-          <div class="s"><b dir="ltr" style="font-family:monospace">${esc(c.code||'')}</b> · ${esc(c.category||'')}${c.followers?' · '+esc(c.followers)+' متابع':''} · ${count(c.id)} منتجات · عمولة المؤثّر ${Number(c.influencer_percent??5)}%
+          <div class="s"><b dir="ltr" style="font-family:monospace">${esc(c.code||'')}</b> · ${esc(c.category||'')}${c.followers?' · '+esc(c.followers)+' متابع':''} · ${count(c.id)} منتجات · عمولة المؤثّر ${Number(c.influencer_percent??5)}%${c.promo_code&&Number(c.promo_percent)>0?` · <span>كود</span> <b dir="ltr" style="font-family:monospace">${esc(c.promo_code)}</b> -${Number(c.promo_percent)}%`:''}
           ${c.owner_id?' · <span class="pill" style="background:#2E7D5B">يدير واجهته</span>':''}</div></div></div>
       <div class="acts"><button class="sbtn" onclick="editCeleb('${c.id}')">تعديل</button>
         <button class="sbtn" onclick="prodFilter='${c.id}';go('products')">منتجاته</button>
@@ -806,6 +823,9 @@ function editCeleb(id){
     <datalist id="catList">${cats.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
     <label>عدد المتابعين (اختياري)</label><input class="field" id="fFol" value="${esc(c.followers||'')}" placeholder="مثال: 120K">
     <label>عمولة المؤثّر من كل بيع في واجهته (%)</label><input class="field" id="fCom" inputmode="decimal" value="${esc(c.influencer_percent??5)}">
+    <label>كود التخفيض لمتابعيه (حروف لاتينية وأرقام، مثال: AICHA10)</label><input class="field" id="fPromo" dir="ltr" autocapitalize="characters" style="text-transform:uppercase" value="${esc(c.promo_code||'')}" placeholder="AICHA10">
+    <label>نسبة التخفيض على منتجات واجهته (%) · 0 = بدون كود</label><input class="field" id="fPromoP" inputmode="decimal" value="${esc(c.promo_percent??0)}">
+    <p class="hint">التخفيض يُطرح من حصّة اشريلي: عمولة المؤثّر وحصّة المورّد لا تتغيّران.</p>
     <label>الصورة الشخصية</label><input class="field" id="fImg" type="file" accept="image/*">
     ${c.avatar_url?`<img class="preview" style="border-radius:50%" src="${esc(c.avatar_url)}" alt="">`:''}
     <label class="chk"><input type="checkbox" id="fActive" ${c.active?'checked':''}> ظاهر للزبائن</label>
@@ -813,14 +833,18 @@ function editCeleb(id){
     <button class="btn" style="background:var(--bg);color:var(--ink);margin-top:10px" onclick="closeSheet()">إلغاء</button>`);
   $('saveBtn').onclick=async()=>{
     const row={ name:$('fName').value.trim(), name_fr:$('fNameFr').value.trim()||null, bio:$('fBio').value.trim()||null, bio_fr:$('fBioFr').value.trim()||null, category:$('fCat').value.trim()||null,
-      followers:$('fFol').value.trim()||null, active:$('fActive').checked, influencer_percent:Number($('fCom').value.replace(',','.')) };
+      followers:$('fFol').value.trim()||null, active:$('fActive').checked, influencer_percent:Number($('fCom').value.replace(',','.')),
+      promo_code:$('fPromo').value.trim().toUpperCase()||null, promo_percent:Number(($('fPromoP').value||'0').replace(',','.')) };
     if(row.name.length<2) return toast('أدخل الاسم');
     if(!(row.influencer_percent>=0&&row.influencer_percent<=100)) return toast('العمولة بين 0 و100%');
+    if(row.promo_code && !/^[A-Z0-9]{3,20}$/.test(row.promo_code)) return toast('الكود: من 3 إلى 20 حرفاً لاتينياً أو رقماً، بدون مسافات');
+    if(!(row.promo_percent>=0&&row.promo_percent<=50)) return toast('نسبة التخفيض بين 0 و50%');
+    if(row.promo_percent>0 && !row.promo_code) return toast('اكتب الكود أو اجعل النسبة 0');
     busy(true);
     try{
       const url=await uploadImage($('fImg').files[0], true); if(url) row.avatar_url=url;
       const { error } = id ? await db.from('celebrities').update(row).eq('id',id) : await db.from('celebrities').insert(row);
-      if(error) throw error;
+      if(error) throw (/celebrities_promo_code_uq|duplicate key/.test(error.message) ? new Error('هذا الكود مستعمل لمشهور آخر') : error);
       closeSheet(); toast('تم الحفظ'); renderCelebs();
     }catch(e){ busy(false); toast('تعذّر الحفظ: '+e.message); }
   };
@@ -1161,7 +1185,8 @@ function periodRange(p){
 async function renderProfit(){
   const [f,t]=periodRange(profitPeriod);
   const args={ p_from:f?f.toISOString():null, p_to:t?t.toISOString():null };
-  const [rep, ship, byRef, bySup] = await Promise.all([ db.rpc('admin_profit_report', args), db.rpc('admin_shipping_income', args), db.rpc('admin_sales_by_reference', args), db.rpc('admin_sales_by_supplier', args) ]);
+  const [rep, ship, byRef, bySup, pr] = await Promise.all([ db.rpc('admin_profit_report', args), db.rpc('admin_shipping_income', args), db.rpc('admin_sales_by_reference', args), db.rpc('admin_sales_by_supplier', args), db.rpc('admin_promo_discounts', args).then(r=>r,()=>({data:[]})) ]);
+  const promos=(pr&&!pr.error&&pr.data)||[], disc=promos.reduce((a,r)=>a+Number(r.discount||0),0);
   if(rep.error) return fail('تعذّر حساب الأرباح', rep.error);
   const rows=rep.data||[], sum=k=>rows.reduce((a,r)=>a+Number(r[k]||0),0);
   const gross=sum('gross'), com=sum('platform'), infl=sum('influencer_due'), sup=sum('supplier_due'), sh=Number(ship.data||0);
@@ -1170,12 +1195,13 @@ async function renderProfit(){
     <div class="toolbar"><select class="grow" onchange="profitPeriod=this.value;go('profit')">
       ${opts.map(([k,l])=>`<option value="${k}" ${k===profitPeriod?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="stats">
-      <div class="stat"><div class="k">ربحك (عمولة اشريلي + توصيل)</div><div class="v" style="color:#2E7D5B">${fmt(com+sh)}</div></div>
+      <div class="stat"><div class="k">ربحك (عمولة اشريلي + توصيل${disc?' − التخفيضات':''})</div><div class="v" style="color:#2E7D5B">${fmt(com+sh-disc)}</div></div>
       <div class="stat"><div class="k">مبيعات المنتجات (مُسلَّمة)</div><div class="v">${fmt(gross)}</div></div>
       <div class="stat"><div class="k">عمولة اشريلي</div><div class="v">${fmt(com)}</div></div>
       <div class="stat"><div class="k">دخل التوصيل</div><div class="v">${fmt(sh)}</div></div>
       <div class="stat"><div class="k">مستحق للمؤثّرين</div><div class="v" style="color:#6b3fa0">${fmt(infl)}</div></div>
       <div class="stat"><div class="k">مستحق للمورّدين</div><div class="v" style="color:#b7791f">${fmt(sup)}</div></div>
+      ${disc?`<div class="stat"><div class="k">تخفيضات أكواد المشاهير</div><div class="v" style="color:var(--danger)">− ${fmt(disc)}</div><div class="k" style="margin-top:4px">${promos.map(r=>`<span dir="ltr" style="font-family:monospace">${esc(r.promo_code||'')}</span> ${r.orders}`).join(' · ')}</div></div>`:''}
     </div>
     <div class="card" style="background:#F4ECDB"><div class="s" style="color:var(--ink)">كل بيع يُقسَّم: <b>المؤثّر</b> نسبته (افتراضياً 5%) + <b>اشريلي</b> نسبته من المورّد (افتراضياً 5%) + <b>الباقي للمورّد</b>. تغيّر النسب من المشاهير والتجّار.</div></div>
     <h3 style="margin:18px 0 8px">حسب المؤثّر (الواجهة)</h3>

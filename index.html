@@ -351,6 +351,13 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .pd .buy:disabled{background:#bbb;border-color:#bbb;color:#fff;cursor:not-allowed}
 .pd .desc{color:var(--ink);line-height:1.8}
 .pd .big{width:76%;max-width:320px;margin-inline:auto}
+/* [Chef produit] partager en story + code promo */
+.pd .story-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--brand);font:inherit;font-size:14.5px;font-weight:500;cursor:pointer}
+.pd .promo-tag{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:8px 10px;border-radius:10px;background:#FBF3E2;color:var(--ink);font-size:14px}
+.pd .promo-tag b{font-family:Montserrat,sans-serif;letter-spacing:1px;color:var(--brand)}
+.promo-in{display:flex;gap:8px}
+.promo-in .field{flex:1;text-transform:uppercase;letter-spacing:1px}
+.promo-in button{flex:0 0 auto;padding:0 16px;border-radius:12px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600;cursor:pointer}
 /* [Designer] cercles dores decoratifs retires (banniere accueil, en-tete vitrine) */
 .shead::before,.banner::before{display:none}
 
@@ -496,6 +503,7 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 <div id="modalRoot"></div>
 
 <script src="i18n.js"></script>
+<script src="story.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ================== الاتصال بقاعدة البيانات ================== */
@@ -547,7 +555,41 @@ const show = (id, on) => document.getElementById(id).classList.toggle('hidden', 
 
 /* السلة تُحفظ في الهاتف (إلى أن يؤكد الزبون الطلب) */
 function loadCart(){ try{ cart = JSON.parse(localStorage.getItem('chrili_cart_'+me.id)) || {}; }catch(e){ cart = {}; } }
-function saveCart(){ try{ localStorage.setItem('chrili_cart_'+me.id, JSON.stringify(cart)); }catch(e){} updBadge(); }
+function saveCart(){ try{ localStorage.setItem('chrili_cart_'+me.id, JSON.stringify(cart)); }catch(e){} updBadge(); syncCart(); }
+/* نسخة من السلة في القاعدة: لتذكير الزبون إن تركها، ولإيجادها على هاتف آخر */
+let cartT=null;
+function syncCart(){ if(!me) return; clearTimeout(cartT); const snap=JSON.stringify(cart);
+  cartT=setTimeout(()=>{ db.rpc('save_cart',{ p_items: JSON.parse(snap) }).then(()=>{},()=>{}); }, 2500); }
+async function restoreCart(){
+  if(Object.keys(cart).length) return;
+  try{ const { data } = await db.from('carts').select('items').eq('user_id',me.id).maybeSingle();
+    const it=data&&data.items; if(!it) return;
+    Object.entries(it).forEach(([id,q])=>{ const p=P(id); if(p&&p.stock>0&&q>0) cart[id]=Math.min(Number(q),p.stock); });
+    try{ localStorage.setItem('chrili_cart_'+me.id, JSON.stringify(cart)); }catch(e){} updBadge();
+  }catch(e){}
+}
+/* كود التخفيض الخاص بكل مشهور (مثال: AICHA10) */
+const SITE_URL = /^https?:/.test(location.protocol) ? location.origin : 'https://chrili.pages.dev';
+let PROMO=''; try{ PROMO=localStorage.getItem('chrili_promo')||''; }catch(e){}
+(function(){ const q=new URLSearchParams(location.search); if(q.get('p')) setPromo(q.get('p'));
+  try{ if(q.get('c')) sessionStorage.setItem('chrili_c', q.get('c')); }catch(e){} })();
+function setPromo(v){ PROMO=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+  try{ PROMO?localStorage.setItem('chrili_promo',PROMO):localStorage.removeItem('chrili_promo'); }catch(e){} }
+const promoCeleb = code => code ? CELEBS.find(c=>c.promo_code && c.promo_code===code && Number(c.promo_percent)>0) : null;
+const celebPromo = c => c && c.promo_code && Number(c.promo_percent)>0 ? c.promo_code : '';
+function promoDiscount(){
+  const c=promoCeleb(PROMO); if(!c) return { c:null, d:0 };
+  let d=0; Object.entries(cart).forEach(([id,q])=>{ const p=P(id); if(p && p.celebrity_id===c.id) d+=p.price*q*Number(c.promo_percent)/100; });
+  return { c, d:Math.round(d) };
+}
+function applyPromo(){
+  setPromo(document.getElementById('promoIn')?.value);
+  if(PROMO){ const c=promoCeleb(PROMO);
+    if(!c){ setPromo(''); toast('كود التخفيض غير صالح'); }
+    else if(!promoDiscount().d) toast('هذا الكود خاص بمنتجات واجهة أخرى');
+    else toast('تم تطبيق التخفيض'); }
+  renderCart();
+}
 
 /* ================== الدخول والتسجيل ================== */
 function setTab(t){
@@ -693,7 +735,10 @@ async function onSignedIn(user){
     let seen=false; try{ seen=!!sessionStorage.getItem('vshown_'+user.id); sessionStorage.setItem('vshown_'+user.id,'1'); }catch(e){}
     if(!seen) setTimeout(()=>sheetOpen(verifySheetHtml(prof.verify_code, prof.phone)),400);
   }
-  if(ok){ const qs=new URLSearchParams(location.search), sc=qs.get('c'); if(sc && C(sc)) go('store',sc); else if(qs.get('v')==='orders') go('orders'); else go('home'); }
+  if(ok) await restoreCart();
+  if(ok){ const qs=new URLSearchParams(location.search); let sc=qs.get('c');
+    try{ if(!sc) sc=sessionStorage.getItem('chrili_c'); sessionStorage.removeItem('chrili_c'); }catch(e){}
+    if(sc && C(sc)) go('store',sc); else if(qs.get('v')==='orders') go('orders'); else if(qs.get('v')==='cart') go('cart'); else go('home'); }
   loadFollows();
 }
 
@@ -721,7 +766,7 @@ async function fetchAll(table, cols, order){
 const PROD_COLS='id,celebrity_id,name,name_fr,price,stock,image_url,brand,category,code,offer_id,created_at,active,review_status';
 async function loadCatalog(){
   const [c, p, st, bn] = await Promise.all([
-    db.from('celebrities').select('id,name,name_fr,bio,bio_fr,category,avatar_url,followers,active,code,created_at').order('created_at'),
+    db.from('celebrities').select('id,name,name_fr,bio,bio_fr,category,avatar_url,followers,active,code,created_at,promo_code,promo_percent').order('created_at'),
     fetchAll('products', PROD_COLS, 'created_at'),
     db.from('app_settings').select('key,value'),
     db.from('banners').select('*').eq('active',true).order('sort').order('created_at',{ascending:false})
@@ -844,8 +889,13 @@ function renderStore(id){
     <div class="sbar"><button onclick="sortSheet()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg> رتّب</button><button onclick="filterSheet()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg> تصفية${active?'<span class="dot"></span>':''}</button></div>
     ${prods.length?`<div class="pgrid">${prods.map(prodCard).join('')}</div>`:`<div class="empty">${all.length?'لا توجد نتائج لهذا الاختيار':'لا توجد منتجات بعد'}</div>`}`;
 }
+function storyProd(id){
+  const p=P(id); if(!p) return; const c=C(p.celebrity_id), code=celebPromo(c);
+  ChriliStory.share({ name:p.name, price:p.price, image:p.image_url, star:c.name, code, percent:c.promo_percent,
+    url:SITE_URL+'/?c='+c.id+(code?'&p='+code:''), lang:window.CHRILI_LANG, toast });
+}
 function shareStore(id){
-  const c=C(id), url=location.origin+'/?c='+id;
+  const c=C(id), code=celebPromo(c), url=SITE_URL+'/?c='+id+(code?'&p='+code:'');
   if(navigator.share) navigator.share({title:'اشريلي — '+c.name, url}).catch(()=>{});
   else { navigator.clipboard?.writeText(url); toast('تم نسخ رابط الواجهة'); }
 }
@@ -930,6 +980,8 @@ async function openProd(id){
       <button class="heart ${FAV[p.id]?'on':''}" onclick="toggleFav('${p.id}',this);if(CUR)renderStore(CUR)">${heartSvg(FAV[p.id])}</button>
       <button class="buy b-cart" ${out?'disabled':''} onclick="addToCart('${p.id}',this);refreshView()">+ السلة</button>
       <button class="buy b-now" ${out?'disabled':''} onclick="buyNow('${p.id}')">اشترِ الآن</button></div>
+    ${celebPromo(c)?`<div class="promo-tag"><span>كود التخفيض</span> <b dir="ltr" data-raw>${esc(c.promo_code)}</b> <span dir="ltr">-${Number(c.promo_percent)}%</span></div>`:''}
+    <button class="story-btn" onclick="storyProd('${p.id}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v6M9.5 10.5 12 8l2.5 2.5"/></svg><span>شارك في القصة</span></button>
     ${similarHtml(p)}
   </div>`);
 }
@@ -1015,11 +1067,15 @@ function renderCart(){
         <div class="qty"><button onclick="setQty('${id}',1)">+</button><span>${cart[id]}</span><button onclick="setQty('${id}',-1)">−</button></div></div>
       <div style="text-align:left"><div class="price" style="margin:0">${fmt(line)}</div><button class="rm" onclick="setQty('${id}',-${cart[id]})">حذف</button></div>
     </div>`; }).join('');
-  const ship=sub>=SHIP.free?0:SHIP.fee;
+  const ship=sub>=SHIP.free?0:SHIP.fee, pd=promoDiscount();
   el.innerHTML=rows+`<button class="back" style="margin:4px 0 12px" onclick="go(CUR?'store':'home',CUR)">＋ أضف منتجات أخرى</button><div class="summary">
     <div class="row"><span>المجموع الفرعي</span><span>${fmt(sub)}</span></div>
+    ${pd.d?`<div class="row" style="color:#2E7D5B"><span>التخفيض <bdi dir="ltr" data-raw>${esc(PROMO)}</bdi></span><span dir="ltr">− ${fmt(pd.d)}</span></div>`:''}
     <div class="row"><span>التوصيل</span><span>${ship?fmt(ship):'مجاني'}</span></div>
-    <div class="row total"><span>الإجمالي</span><span>${fmt(sub+ship)}</span></div>
+    <div class="row total"><span>الإجمالي</span><span>${fmt(sub-pd.d+ship)}</span></div>
+    <label for="promoIn">كود التخفيض (اختياري)</label>
+    <div class="promo-in"><input class="field" id="promoIn" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="AICHA10" value="${esc(PROMO)}"><button type="button" onclick="applyPromo()">تطبيق</button></div>
+    ${pd.d?`<p class="hint" style="color:#2E7D5B;margin-top:4px"><span>خصم</span> <bdi dir="ltr">${Number(pd.c.promo_percent)}%</bdi> <span>على منتجات واجهة</span> <span data-raw>${esc(pd.c.name)}</span></p>`:PROMO&&pd.c?`<p class="hint" style="margin-top:4px">هذا الكود خاص بمنتجات واجهة أخرى</p>`:''}
     <label>عنوان التوصيل</label>
     <button type="button" class="locbtn ${window.LOC?'on':''}" id="locBtn" onclick="getLoc()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${window.LOC?'تم تحديد موقعك على الخريطة':'استعمل موقعي الحالي (Google Maps)'}</span></button>
     ${window.LOC?`<a class="locview" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${window.LOC.lat},${window.LOC.lng}">عرض الموقع على الخريطة</a>`:''}
@@ -1091,12 +1147,13 @@ async function checkout(){
   if(addr.length<3) addr='موقع محدد على الخريطة';
   busy('coBtn',true);
   const items=Object.entries(cart).map(([product_id,qty])=>({product_id,qty}));
-  const { data: orderId, error } = await db.rpc('place_order', { items, p_address: addr });
+  const pd=promoDiscount();
+  const { data: orderId, error } = await db.rpc('place_order', { items, p_address: addr, p_promo: pd.d ? PROMO : null });
   if(error){ reportError('checkout: '+error.message); busy('coBtn',false,'تأكيد الطلب'); return toast('تعذّر تسجيل الطلب: '+error.message); }
   if(window.LOC){ try{ await db.rpc('set_order_location',{ p_order:orderId, p_lat:window.LOC.lat, p_lng:window.LOC.lng, p_acc:window.LOC.acc }); }catch(e){ reportError('set_order_location: '+e.message); } }
   if(PAYM!=='cod' && PAY[PAYM]){ try{ await db.rpc('set_pay_intent',{ p_order:orderId, p_method:PAYM }); }catch(e){ reportError('set_pay_intent: '+(e.message||e)); } }
   const { data: order } = await db.from('orders').select('total').eq('id',orderId).single();
-  cart={}; saveCart(); window.ADDR=''; window.LOC=null;
+  cart={}; saveCart(); window.ADDR=''; window.LOC=null; if(pd.d) setPromo('');
   try{ db.functions.invoke('push',{ body:{ action:'new_order', order_id:orderId } }); }catch(e){}
   const wallet = PAYM!=='cod' && PAY[PAYM] && order;
   document.getElementById('doneBody').innerHTML=`<div class="big"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><h2>تم استلام طلبك</h2>
