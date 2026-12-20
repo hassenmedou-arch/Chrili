@@ -154,6 +154,7 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(251,247,238,.92);bac
 .chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700}
 .chk input{width:22px;height:22px}
 .preview{margin-top:8px;max-width:120px;border-radius:12px}
+.ximgs{display:flex;gap:8px;flex-wrap:wrap}
 .denied{text-align:center;padding:60px 20px}
 
 /* ===== Unslop polish (same direction as the customer app). unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 ===== */
@@ -534,6 +535,9 @@ function editProduct(id){
     <label>الكمية المتوفرة</label><input class="field" id="fStock" inputmode="numeric" value="${esc(p.stock)}">
     <label>صورة المنتج</label><input class="field" id="fImg" type="file" accept="image/*">
     ${p.image_url?`<img class="preview" src="${esc(p.image_url)}" alt="">`:''}
+    <label>صور إضافية (حتى صورتين)</label><input class="field" id="fImgs" type="file" accept="image/*" multiple>
+    ${(p.images||[]).length?`<div class="ximgs">${p.images.map(u=>`<img class="preview" src="${esc(u)}" alt="">`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="fImgsDel"> حذف الصور الإضافية</label>`:''}
     <label class="chk"><input type="checkbox" id="fActive" ${p.active?'checked':''}> ظاهر للزبائن</label>
     <button class="btn" id="saveBtn">حفظ</button>
     <button class="btn" style="background:var(--bg);color:var(--ink);margin-top:10px" onclick="closeSheet()">إلغاء</button>`);
@@ -553,6 +557,9 @@ function editProduct(id){
     busy(true);
     try{
       const url=await uploadImage($('fImg').files[0]); if(url) row.image_url=url;
+      const xs=[...($('fImgs').files||[])].slice(0,2);
+      if(xs.length){ row.images=[]; for(const f of xs){ const u=await uploadImage(f); if(u) row.images.push(u); } }
+      else if($('fImgsDel')?.checked) row.images=[];
       const { error } = id ? await db.from('products').update(row).eq('id',id) : await db.from('products').insert(row);
       if(error) throw error;
       closeSheet(); toast('تم الحفظ'); renderProducts();

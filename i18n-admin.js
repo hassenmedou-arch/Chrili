@@ -156,6 +156,8 @@ window.CHRILI_FR_EXTRA = {
 "دخل التوصيل": "Revenus de livraison",
 "سعر التاجر:": "Prix du marchand :",
 "صورة المنتج": "Image du produit",
+"صور إضافية (حتى صورتين)": "Photos supplémentaires (2 maximum)",
+"حذف الصور الإضافية": "Supprimer les photos supplémentaires",
 "طلبات جديدة": "Nouvelles commandes",
 "قطعة · ⭐ من": "pièce(s) · ⭐ de",
 "قيد التجهيز": "En préparation",

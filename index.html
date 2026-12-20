@@ -351,6 +351,12 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .pd .buy:disabled{background:#bbb;border-color:#bbb;color:#fff;cursor:not-allowed}
 .pd .desc{color:var(--ink);line-height:1.8}
 .pd .big{width:76%;max-width:320px;margin-inline:auto}
+.pd .big.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pd .big.gal::-webkit-scrollbar{display:none}
+.pd .big.gal img{flex:0 0 100%;scroll-snap-align:center}
+.pd .dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.pd .dots i{width:6px;height:6px;border-radius:50%;background:rgba(28,36,33,.2)}
+.pd .dots i.on{background:var(--brand)}
 /* [Designer] cercles dores decoratifs retires (banniere accueil, en-tete vitrine) */
 .shead::before,.banner::before{display:none}
 
@@ -912,12 +918,16 @@ function similarHtml(p){
     <div class="im">${q.image_url?`<img src="${esc(q.image_url)}" alt="" loading="lazy">`:emojiOf(C(q.celebrity_id))}</div>
     <div class="nm">${esc(q.name)}</div><div class="pr">${Number(q.price).toLocaleString('fr-FR')} MRU</div></button>`).join('')}</div>`;
 }
+/* galerie de la fiche produit : point actif selon la photo visible (scrollLeft est négatif en RTL) */
+function galDot(el){ const i=Math.round(Math.abs(el.scrollLeft)/el.clientWidth); el.nextElementSibling?.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i)); }
 async function openProd(id){
   const p=P(id); if(!p) return;
-  if(p.description===undefined){ p.description=null; try{ const { data } = await db.from('products').select('description').eq('id',id).maybeSingle(); p.description=data?.description||null; }catch(e){} }
+  if(p.description===undefined){ p.description=null; try{ const { data } = await db.from('products').select('description,images').eq('id',id).maybeSingle(); p.description=data?.description||null; p.images=data?.images||[]; }catch(e){} }
   const c=C(p.celebrity_id), out=p.stock<=0; loadFav();
+  const pics=[p.image_url,...(p.images||[])].filter(Boolean).slice(0,3);
   sheetOpen(`<div class="pd">
-    <div class="big">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:''}</div>
+    <div class="big${pics.length>1?' gal':''}"${pics.length>1?' onscroll="galDot(this)"':''}>${pics.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>
+    ${pics.length>1?`<div class="dots">${pics.map((u,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
     <div class="br">${esc(p.brand||'')}</div>
     <div data-raw class="pn">${esc(p.name)}</div>
     <div class="meta">${shortCode(p)?`<span>رقم المنتج: <b dir="ltr">${shortCode(p)}</b></span>`:''}${p.category?`<span>${esc(p.category)}</span>`:''}
