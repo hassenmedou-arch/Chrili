@@ -44,3 +44,4 @@
 - 2026-12-19 : صفحة الدخول وشاشة التحميل بخلفية رمادية فاتحة بدل الأزرق الليلي، ومربع الشعار في صفحة الدخول أزرق فاتح
 - 2026-12-20 : [Testeur] traductions FR ajoutées (« Échec : » pour les erreurs, consigne de vérification du paiement dans l'admin) ; nom de la star en data-raw dans la fiche produit ; cache chrili-v64
 - 2026-12-20 : [Designer] fiche produit : marque et boutons d'achat en graisse 600 (au lieu de 700–800), étiquettes à 13 px, boutons « اشترِ الآن » et « + السلة » grisés quand le produit est épuisé, description en couleur d'encre ; cache chrili-v65
+- 2026-12-20 : [Designer] fiche produit : styles sortis du gabarit vers la feuille CSS (rendu identique), boutons d'achat gris (#bbb) si épuisé ; cercles dorés décoratifs retirés de la bannière d'accueil et de l'en-tête vitrine ; cache chrili-v66

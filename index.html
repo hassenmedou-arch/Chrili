@@ -334,12 +334,24 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .sim .im img{width:100%;height:100%;object-fit:cover}
 .sim .nm{font-size:13px;margin-top:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sim .pr{font-size:13px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
-/* [Designer] fiche produit : marque et boutons a 600, legendes 13 px, achat grise si epuise (methode unslop, D. Sokolovsky, CC BY 4.0) */
-.pd .br{font-weight:600!important}
-.pd .buy{font-weight:600!important;height:44px;padding:0 12px!important}
-.pd .buy:disabled{opacity:.45;cursor:not-allowed}
+/* [Designer] fiche produit : styles sortis du gabarit JS, graisses 600, achat gris si epuise (methode unslop, D. Sokolovsky, CC BY 4.0) */
+.pd .br{font-weight:600;font-size:17px;margin-top:12px}
+.pd .pn{font-size:16px;margin-top:4px;line-height:1.6}
 .pd .meta span{font-size:13px}
+.pd .meta .st-out{background:#fde8e8}
+.pd .meta .st-low{background:#fff3d6}
+.pd .meta .st-ok{background:#e3f2ea}
+.pd>.pr{font-size:17px;font-weight:600;margin:12px 0 4px;font-family:Montserrat,Tajawal,sans-serif}
+.pd>.pr small{font-size:13px;color:var(--muted)}
+.pd .ship{font-size:13px;color:var(--muted)}
+.pd .acts{display:flex;gap:8px;margin-top:16px}
+.pd .buy{height:44px;padding:0 12px;border-radius:12px;font-weight:600}
+.pd .b-cart{flex:1;background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.pd .b-now{flex:1.4;background:var(--brand);color:#fff}
+.pd .buy:disabled{background:#bbb;border-color:#bbb;color:#fff;cursor:not-allowed}
 .pd .desc{color:var(--ink);line-height:1.8}
+/* [Designer] cercles dores decoratifs retires (banniere accueil, en-tete vitrine) */
+.shead::before,.banner::before{display:none}
 
 /* logo: or sur cadre noir */
 .logo{background:#0B0B0B;border-radius:16px;padding:8px;padding-inline-end:16px;width:fit-content;margin-inline:auto}
@@ -905,18 +917,18 @@ async function openProd(id){
   const c=C(p.celebrity_id), out=p.stock<=0; loadFav();
   sheetOpen(`<div class="pd">
     <div class="big">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:''}</div>
-    <div class="br" style="font-weight:800;font-size:17px;margin-top:12px">${esc(p.brand||'')}</div>
-    <div data-raw style="font-size:16px;margin-top:4px;line-height:1.6">${esc(p.name)}</div>
+    <div class="br">${esc(p.brand||'')}</div>
+    <div data-raw class="pn">${esc(p.name)}</div>
     <div class="meta">${shortCode(p)?`<span>رقم المنتج: <b dir="ltr">${shortCode(p)}</b></span>`:''}${p.category?`<span>${esc(p.category)}</span>`:''}
       <span>من واجهة <span data-raw>${esc(c.name)}</span></span>${isExclusive(p)?'<span>حصري</span>':''}
-      <span style="background:${out?'#fde8e8':p.stock<=3?'#fff3d6':'#e3f2ea'}">${out?'نفدت الكمية':p.stock<=3?'آخر '+p.stock+' قطع':'متوفّر'}</span></div>
-    <div class="pr" style="font-size:17px;font-weight:600;margin:12px 0 4px;font-family:Montserrat,Tajawal,sans-serif">${Number(p.price).toLocaleString('fr-FR')} <small style="font-size:13px;color:var(--muted)">MRU</small></div>
-    <div style="font-size:12.5px;color:var(--muted)">التوصيل ${SHIP.fee} أوقية${SHIP.free?' · مجاني فوق '+Number(SHIP.free).toLocaleString('fr-FR'):''}</div>
+      <span class="${out?'st-out':p.stock<=3?'st-low':'st-ok'}">${out?'نفدت الكمية':p.stock<=3?'آخر '+p.stock+' قطع':'متوفّر'}</span></div>
+    <div class="pr">${Number(p.price).toLocaleString('fr-FR')} <small>MRU</small></div>
+    <div class="ship">التوصيل ${SHIP.fee} أوقية${SHIP.free?' · مجاني فوق '+Number(SHIP.free).toLocaleString('fr-FR'):''}</div>
     ${p.description?`<div class="desc">${esc(p.description)}</div>`:''}
-    <div class="row" style="display:flex;gap:8px;margin-top:16px">
+    <div class="row acts">
       <button class="heart ${FAV[p.id]?'on':''}" onclick="toggleFav('${p.id}',this);if(CUR)renderStore(CUR)">${heartSvg(FAV[p.id])}</button>
-      <button class="buy" style="flex:1;background:#fff;color:var(--brand);border:1.5px solid var(--brand);border-radius:12px;padding:12px;font-weight:700" ${out?'disabled':''} onclick="addToCart('${p.id}',this);refreshView()">+ السلة</button>
-      <button class="buy" style="flex:1.4;background:var(--brand);color:#fff;border-radius:12px;padding:12px;font-weight:800" ${out?'disabled':''} onclick="buyNow('${p.id}')">اشترِ الآن</button></div>
+      <button class="buy b-cart" ${out?'disabled':''} onclick="addToCart('${p.id}',this);refreshView()">+ السلة</button>
+      <button class="buy b-now" ${out?'disabled':''} onclick="buyNow('${p.id}')">اشترِ الآن</button></div>
     ${similarHtml(p)}
   </div>`);
 }
