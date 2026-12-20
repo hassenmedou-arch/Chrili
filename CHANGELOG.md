@@ -47,3 +47,4 @@
 - 2026-12-20 : [Designer] fiche produit : styles sortis du gabarit vers la feuille CSS (rendu identique), boutons d'achat gris (#bbb) si épuisé ; cercles dorés décoratifs retirés de la bannière d'accueil et de l'en-tête vitrine ; cache chrili-v66
 - 2026-12-20 : [Designer] fiche produit : photo réduite à 76 % de la largeur (max 320 px) et centrée, pour voir prix et boutons d'achat sans défiler ; cache chrili-v67
 - 2026-12-20 : jusqu'à 3 photos par produit : colonne images (2 photos en plus de la principale, migration 20261220_product_extra_images), choix des photos supplémentaires dans le formulaire produit de l'admin, galerie à faire glisser avec points dans la fiche produit (AR et FR) ; espace star en attente ; cache chrili-v68
+- 2026-12-20 : أمان: ترويسات أمان (_headers)، إخفاء ملفات داخلية (supabase/ios/store/.github/CHANGELOG)، حد 5MB وصور فقط في رفع صور المنتجات
