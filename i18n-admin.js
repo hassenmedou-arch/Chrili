@@ -1,5 +1,18 @@
 /* Chrili — traductions du tableau de bord et de l’espace influenceur */
 window.CHRILI_FR_EXTRA = {
+"مقاس أو نوع لـ": "Taille ou variante pour",
+"مثال: 50 مل، 100 مل، أحمر. الكود (V01…) يُعطى تلقائياً، ولكل مقاس مرجعه ومخزونه.": "Exemple : 50 ml, 100 ml, rouge. Le code (V01…) est attribué automatiquement ; chaque taille a sa référence et son stock.",
+"المرجع = هذا المنتج عند مورّد معيّن. كل المؤثّرين الذين يعرضونه يتقاسمون مخزونه.": "Référence = ce produit chez un fournisseur donné. Tous les influenceurs qui l’affichent partagent son stock.",
+"بالترتيب: اشريلي · مشهور (بضاعته الخاصة) · تاجر. لإنشاء مخزون لمشهور اضغط «بضاعته الخاصة» في بطاقته.": "Dans l’ordre : Chrili · star (son propre stock) · marchand. Pour créer le stock d’une star, appuyez sur « Son propre stock » dans sa fiche.",
+"— بدون مقاس —": "— Sans taille —",
+"هذا المورّد له مرجع لهذا المنتج من قبل: عدّله بدل إنشاء جديد": "Ce fournisseur a déjà une référence pour ce produit : modifiez-la au lieu d’en créer une",
+"هذا العرض مرتبط بمرجع في الكتالوج: الاسم والوصف والصورة تُعدَّل من": "Cette offre est liée à une référence du catalogue : nom, description et image se modifient depuis la",
+"، والمخزون المشترك من": ", et le stock partagé depuis la",
+"(تبويب الكتالوج).": "(onglet Catalogue).",
+"أعطِ الشخص رقمه وكلمة المرور ليدخل بهما، ويستطيع أن تغيّرها له لاحقاً.": "Donnez à la personne son numéro et son mot de passe pour se connecter ; vous pourrez le changer plus tard.",
+"للمستخدم:": "Pour l’utilisateur :",
+"السعر الأساسي": "Prix de base",
+"المخزون المشترك": "Stock partagé",
 "رقم Bankily": "Numéro Bankily",
 "رقم Masrvi": "Numéro Masrvi",
 "رقم Sedad": "Numéro Sedad",

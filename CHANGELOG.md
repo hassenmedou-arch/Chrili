@@ -48,3 +48,4 @@
 - 2026-12-20 : [Designer] fiche produit : photo réduite à 76 % de la largeur (max 320 px) et centrée, pour voir prix et boutons d'achat sans défiler ; cache chrili-v67
 - 2026-12-20 : jusqu'à 3 photos par produit : colonne images (2 photos en plus de la principale, migration 20261220_product_extra_images), choix des photos supplémentaires dans le formulaire produit de l'admin, galerie à faire glisser avec points dans la fiche produit (AR et FR) ; espace star en attente ; cache chrili-v68
 - 2026-12-20 : أمان: ترويسات أمان (_headers)، إخفاء ملفات داخلية (supabase/ios/store/.github/CHANGELOG)، حد 5MB وصور فقط في رفع صور المنتجات
+- 2026-12-21 : [Testeur] traductions FR ajoutées dans l'admin (aide catalogue/références, « Sans taille », prix de base / stock partagé, « Afficher … chez un influenceur », création d'utilisateur) ; nom du produit en data-raw dans le titre « taille ou variante » ; cache chrili-v70

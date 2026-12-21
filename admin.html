@@ -681,7 +681,7 @@ function editCatProd(id){
 }
 function addVariant(pid){
   const p=CAT.prods.find(x=>x.id===pid);
-  sheet(`<h3>مقاس أو نوع لـ ${esc(p.name)}</h3><p class="hint">مثال: 50 مل، 100 مل، أحمر. الكود (V01…) يُعطى تلقائياً، ولكل مقاس مرجعه ومخزونه.</p>
+  sheet(`<h3>مقاس أو نوع لـ <span data-raw>${esc(p.name)}</span></h3><p class="hint">مثال: 50 مل، 100 مل، أحمر. الكود (V01…) يُعطى تلقائياً، ولكل مقاس مرجعه ومخزونه.</p>
     <label>المقاس / النوع</label><input class="field" id="vLabel">
     <label>الباركود (اختياري)</label><input class="field" id="vBar" dir="ltr">
     <button class="btn" id="saveBtn">حفظ</button>

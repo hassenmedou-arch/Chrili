@@ -125,6 +125,7 @@
     [/(\d[\d\s,.]*) منتج/g, '$1 produits'],
     [/(\d+) في السلة ·/g, '$1 au panier ·'],
     [/^طلب ([A-Z0-9]{6,})$/, 'Commande $1'],
+    [/^اعرض (\S+) عند مؤثّر$/, 'Afficher $1 chez un influenceur'],
     [/آخر (\d+) قطع/g, 'Plus que $1'],
     [/لديك (\d+) طلب لم يُسلَّم بعد\. انتظر التوصيل أو ألغِ الطلب، ثم احذف الحساب\./, 'Vous avez $1 commande(s) non livrée(s). Attendez la livraison, puis supprimez le compte.'],
     [/الرمز غير صحيح \(بقي (\d+) محاولات\)/, 'Code incorrect ($1 essais restants)'],
