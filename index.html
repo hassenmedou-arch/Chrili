@@ -375,11 +375,17 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .logo small{color:#D9A93F!important}
 /* page de connexion : cadre du logo en bleu au lieu du noir */
 #auth .logo,#auth .logo .logo-mark{background:#2E5AAC!important}
-/* [Designer] nom en Amiri (naskh) + CHRILI en Cormorant, cadre bleu nuit de l'app au lieu du noir */
-.logo,.logo-mark,#auth .logo,#auth .logo .logo-mark{background:var(--brand)!important}
-.logo h1{font-family:'Amiri','Tajawal',serif;font-weight:700;line-height:1.25}
-.logo small{font-family:'Cormorant Garamond','Montserrat',serif;font-weight:600;letter-spacing:4px;margin-top:2px}
-.top .logo h1{font-size:23px;line-height:1.25}.top .logo small{font-size:11px;letter-spacing:3px}
+/* [Designer] en-tête « nom au centre » : Amiri + Cormorant, bleu nuit et or sur crème, sans cadre, filet or */
+.logo,#auth .logo{background:none!important;padding:0!important;gap:12px}
+.logo-mark,#auth .logo .logo-mark{background:var(--brand)!important}
+.logo h1{font-family:'Amiri','Tajawal',serif;font-weight:700;line-height:1.5;color:var(--brand)!important}
+.logo small{font-family:'Cormorant Garamond','Montserrat',serif;font-weight:600;line-height:1;letter-spacing:5px;margin-top:5px;color:#B8862A!important}
+header.top{border-bottom-color:var(--gold)}
+.top-in{position:relative;min-height:66px}
+.top .logo{position:absolute;inset-inline:0;margin-inline:auto;width:fit-content;text-align:center}
+.top .logo-mark{display:none}
+.top .logo h1{font-size:28px;line-height:1.55}.top .logo small{font-size:10.5px;letter-spacing:5px;margin-top:3px}
+.top .icon-btn[onclick^="askLogout"]{order:-1}
 .locbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;margin:6px 0 8px;border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font-size:14.5px;font-weight:500;font-family:inherit;cursor:pointer}
 .locbtn.on{background:var(--brand);color:#fff}
 .locview{display:block;text-align:center;font-size:13.5px;color:var(--brand);margin:-2px 0 10px}
