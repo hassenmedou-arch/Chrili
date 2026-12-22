@@ -1,5 +1,5 @@
 // اشريلي — عامل الخدمة: يحفظ واجهة التطبيق ليفتح بسرعة، ولا يحفظ بيانات Supabase
-const CACHE = 'chrili-v72';
+const CACHE = 'chrili-v73';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

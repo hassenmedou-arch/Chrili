@@ -318,7 +318,8 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .follow.on{background:var(--gold);border-color:var(--gold);color:#1C2421}
 .shead .shr,[dir=ltr] .shead .shr{top:12px;bottom:auto;left:12px;right:auto;z-index:5;background:rgba(20,24,22,.55);color:#fff}
 [dir=ltr] .shead .shr{left:auto;right:16px}
-.row .follow{margin-top:0;color:var(--brand);border-color:var(--brand)}
+.row .follow{margin-top:0;color:var(--brand);border-color:var(--brand);flex-shrink:0;white-space:nowrap}
+.row{gap:12px;align-items:center}
 .row .follow.on{color:#1C2421}
 .paym{display:grid;gap:8px;margin:8px 0 4px}
 .paym label{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:500;margin:0;cursor:pointer}
@@ -1168,10 +1169,10 @@ function deleteAccountSheet(){
       • يُحذف حسابك واسمك ورقمك وكلمة المرور <b>نهائياً</b>، ولا يمكن استرجاعها.<br>
       • طلباتك القديمة تبقى في سجلات المحاسبة <b>بدون اسمك ولا رقمك ولا عنوانك</b>.<br>
       • إذا كان لديك طلب لم يُسلَّم بعد، انتظر التوصيل أولاً.</div>
-    <label style="font-weight:700">أدخل كلمة المرور للتأكيد</label>
+    <label style="font-weight:600">أدخل كلمة المرور للتأكيد</label>
     <input class="field" id="delPw" type="password" autocomplete="current-password" style="margin:6px 0 12px">
-    <button id="delBtn" style="width:100%;padding:13px;border-radius:12px;background:#c0392b;color:#fff;font-weight:800">حذف حسابي نهائياً</button>
-    <button onclick="closeSheet()" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;background:#f4f1ea;font-weight:700">إلغاء</button>`);
+    <button id="delBtn" style="width:100%;padding:13px;border-radius:12px;background:#c0392b;color:#fff;font-weight:600">حذف حسابي نهائياً</button>
+    <button onclick="closeSheet()" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;background:#f4f1ea;font-weight:600">إلغاء</button>`);
   document.getElementById('delBtn').onclick=async()=>{
     const pw=document.getElementById('delPw').value; if(!pw) return toast('أدخل كلمة المرور');
     const b=document.getElementById('delBtn'); b.disabled=true; b.textContent='جارٍ الحذف...';
@@ -1200,7 +1201,7 @@ async function renderOrders(){
   if(!data.length){ el.innerHTML=`<div class="empty"><div class="emi"><svg class="ic" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div><p>لا توجد طلبات بعد</p></div>`; return; }
   el.innerHTML=data.map(o=>{ const s=STATUS[o.status]||[o.status,'#666']; return `
     <div class="summary" style="margin-top:0;margin-bottom:12px">
-      <div class="row" style="color:var(--ink);font-weight:800"><span>طلب ${o.id.slice(0,8).toUpperCase()}</span>
+      <div class="row" style="color:var(--ink);font-weight:600"><span>طلب ${o.id.slice(0,8).toUpperCase()}</span>
         <span style="background:${s[1]};color:#fff;padding:2px 10px;border-radius:10px;font-size:13px">${s[0]}</span></div>
       <div class="row"><span>${new Date(o.created_at).toLocaleDateString('fr-FR')}</span><span data-raw>${esc(o.address||'')}</span></div>
       ${o.order_items.map(i=>`<div class="row"><span><span data-raw>${esc((window.CHRILI_LANG==='fr'&&i.products?.name_fr)||i.products?.name||'منتج')}</span> × ${i.qty}</span><span>${fmt(i.unit_price*i.qty)}</span></div>`).join('')}
