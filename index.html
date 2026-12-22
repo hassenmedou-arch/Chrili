@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" href="icon-cs-192.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Montserrat:wght@600;700;800&family=Readex+Pro:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Amiri:wght@700&family=Cormorant+Garamond:wght@600&family=Montserrat:wght@600;700;800&family=Readex+Pro:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F7F3EA; --card:#fff; --ink:#1C2421; --muted:#5E6A64; --line:#E7E0D2;
@@ -375,6 +375,11 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .logo small{color:#D9A93F!important}
 /* page de connexion : cadre du logo en bleu au lieu du noir */
 #auth .logo,#auth .logo .logo-mark{background:#2E5AAC!important}
+/* [Designer] nom en Amiri (naskh) + CHRILI en Cormorant, cadre bleu nuit de l'app au lieu du noir */
+.logo,.logo-mark,#auth .logo,#auth .logo .logo-mark{background:var(--brand)!important}
+.logo h1{font-family:'Amiri','Tajawal',serif;font-weight:700;line-height:1.25}
+.logo small{font-family:'Cormorant Garamond','Montserrat',serif;font-weight:600;letter-spacing:4px;margin-top:2px}
+.top .logo h1{font-size:23px;line-height:1.25}.top .logo small{font-size:11px;letter-spacing:3px}
 .locbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;margin:6px 0 8px;border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font-size:14.5px;font-weight:500;font-family:inherit;cursor:pointer}
 .locbtn.on{background:var(--brand);color:#fff}
 .locview{display:block;text-align:center;font-size:13.5px;color:var(--brand);margin:-2px 0 10px}
