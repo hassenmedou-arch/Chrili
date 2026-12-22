@@ -50,3 +50,4 @@
 - 2026-12-20 : أمان: ترويسات أمان (_headers)، إخفاء ملفات داخلية (supabase/ios/store/.github/CHANGELOG)، حد 5MB وصور فقط في رفع صور المنتجات
 - 2026-12-21 : [Testeur] traductions FR ajoutées dans l'admin (aide catalogue/références, « Sans taille », prix de base / stock partagé, « Afficher … chez un influenceur », création d'utilisateur) ; nom du produit en data-raw dans le titre « taille ou variante » ; cache chrili-v70
 - 2026-12-21 : [Designer] panier/paiement : prix et « حذف » alignés en fin de ligne (correct aussi en FR), prix sur une ligne à 380 px, vignette produit sans dégradé, plus d'espace vide devant « الدفع عند الاستلام », barre panier sans fondu ni ombre ; cache chrili-v71
+- 2026-12-22 : [Testeur] admin FR : traductions des messages « produit/code-barres déjà existant », « Nouvelle référence pour… », confirmation du rôle employé, « تعذّر » ; cache chrili-v72

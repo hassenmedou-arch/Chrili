@@ -1,5 +1,6 @@
 /* Chrili — traductions du tableau de bord et de l’espace influenceur */
 window.CHRILI_FR_EXTRA = {
+"تعذّر": "Échec",
 "مقاس أو نوع لـ": "Taille ou variante pour",
 "مثال: 50 مل، 100 مل، أحمر. الكود (V01…) يُعطى تلقائياً، ولكل مقاس مرجعه ومخزونه.": "Exemple : 50 ml, 100 ml, rouge. Le code (V01…) est attribué automatiquement ; chaque taille a sa référence et son stock.",
 "المرجع = هذا المنتج عند مورّد معيّن. كل المؤثّرين الذين يعرضونه يتقاسمون مخزونه.": "Référence = ce produit chez un fournisseur donné. Tous les influenceurs qui l’affichent partagent son stock.",
