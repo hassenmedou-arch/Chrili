@@ -125,14 +125,20 @@ header{border-bottom-color:var(--gold)}
 .top .logo-mark{display:none}
 .top .logo h1{font-size:28px;line-height:1.55}.top .logo small{font-size:10.5px!important;letter-spacing:5px!important;margin-top:3px}
 .top .ibtn[onclick^="logout"],.top .ibtn[onclick^="load"]{order:-1}
+/* [Designer] connexion : même logo que l'en-tête (nom centré, sans symbole ni cadre) */
+#auth .logo{flex-direction:column;gap:0;text-align:center;margin-inline:auto;margin-bottom:10px}
+#auth .logo-mark{display:none!important}
+#auth .logo h1{font-size:40px;line-height:1.55}
+#auth .logo small{font-size:13px!important;letter-spacing:7px!important;margin-top:9px}
 </style>
 </head>
 <body>
 
 <section id="auth" class="hidden">
   <div class="auth-card">
-    <div class="logo"><div class="logo-mark" id="mk1"></div><div><h1>اشريلي</h1><small>بوابة الشركاء: التجّار والمشاهير</small></div></div>
-    <p class="sub" style="text-align:center;margin-top:6px">ادخل لتدير منتجاتك وتجهّز طلباتك</p>
+    <div class="logo"><div class="logo-mark" id="mk1"></div><div><h1>اشريلي</h1><small>CHRILI</small></div></div>
+    <p class="sub" style="text-align:center;margin-top:6px;font-weight:600;color:var(--ink)">بوابة الشركاء: التجّار والمشاهير</p>
+    <p class="sub" style="text-align:center;margin-top:2px">ادخل لتدير منتجاتك وتجهّز طلباتك</p>
     <form id="loginForm">
       <label for="lPhone">رقم الهاتف</label><input class="field" id="lPhone" inputmode="numeric" autocomplete="username" placeholder="8 أرقام">
       <label for="lPw">كلمة المرور</label><input class="field" id="lPw" type="password" autocomplete="current-password">

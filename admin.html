@@ -194,6 +194,11 @@ header.top{border-bottom-color:var(--gold)}
 .top .logo-mark{display:none}
 .top .logo h1{font-size:28px;line-height:1.55}.top .logo small{font-size:10.5px!important;letter-spacing:5px!important;margin-top:3px}
 .top .icon-btn[onclick^="askLogout"]{order:-1}
+/* [Designer] connexion : même logo que l'en-tête (nom centré, sans symbole ni cadre) */
+#auth .logo{flex-direction:column;gap:0;text-align:center;margin-inline:auto;margin-bottom:10px}
+#auth .logo-mark{display:none!important}
+#auth .logo h1{font-size:40px;line-height:1.55}
+#auth .logo small{font-size:13px!important;letter-spacing:7px!important;margin-top:9px}
 </style>
 
 <!-- ===== شاشة التحميل ===== -->
@@ -202,7 +207,7 @@ header.top{border-bottom-color:var(--gold)}
 <!-- ===== دخول المدير ===== -->
 <section id="auth" class="hidden">
   <div class="auth-card">
-    <div class="logo"><div class="logo-mark"><svg viewBox="0 0 200 200" width="86%" height="86%" aria-hidden="true"><path d="M150 56 A64 64 0 1 0 150 144" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/><g transform="translate(50 50) scale(0.54)"><path d="M154 92 V108 C154 118 148 124 139 124 C130 124 125 118 125 108 V98 M125 108 C125 118 119 124 110 124 C101 124 96 118 96 108 V98 M96 108 C96 146 78 164 58 164 C40 164 30 152 30 134" fill="none" stroke="#D9A93F" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M125 29 l6.1 8.8 8.8 6.1 -8.8 6.1 -6.1 8.8 -6.1 -8.8 -8.8 -6.1 8.8 -6.1z" fill="#D9A93F"/><path d="M101 58.5 l4.7 6.8 6.8 4.7 -6.8 4.7 -4.7 6.8 -4.7 -6.8 -6.8 -4.7 6.8 -4.7z" fill="#D9A93F"/><path d="M149 58.5 l4.7 6.8 6.8 4.7 -6.8 4.7 -4.7 6.8 -4.7 -6.8 -6.8 -4.7 6.8 -4.7z" fill="#D9A93F"/></g></svg></div><div><h1>اشريلي</h1><small style="font-family:Tajawal,sans-serif;letter-spacing:0">لوحة التحكم</small></div></div>
+    <div class="logo"><div class="logo-mark"><svg viewBox="0 0 200 200" width="86%" height="86%" aria-hidden="true"><path d="M150 56 A64 64 0 1 0 150 144" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/><g transform="translate(50 50) scale(0.54)"><path d="M154 92 V108 C154 118 148 124 139 124 C130 124 125 118 125 108 V98 M125 108 C125 118 119 124 110 124 C101 124 96 118 96 108 V98 M96 108 C96 146 78 164 58 164 C40 164 30 152 30 134" fill="none" stroke="#D9A93F" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M125 29 l6.1 8.8 8.8 6.1 -8.8 6.1 -6.1 8.8 -6.1 -8.8 -8.8 -6.1 8.8 -6.1z" fill="#D9A93F"/><path d="M101 58.5 l4.7 6.8 6.8 4.7 -6.8 4.7 -4.7 6.8 -4.7 -6.8 -6.8 -4.7 6.8 -4.7z" fill="#D9A93F"/><path d="M149 58.5 l4.7 6.8 6.8 4.7 -6.8 4.7 -4.7 6.8 -4.7 -6.8 -6.8 -4.7 6.8 -4.7z" fill="#D9A93F"/></g></svg></div><div><h1>اشريلي</h1><small>CHRILI</small></div></div>
     <p class="tagline">دخول خاص بمدير التطبيق</p>
     <form onsubmit="doLogin(event)">
       <label>رقم الهاتف</label>
