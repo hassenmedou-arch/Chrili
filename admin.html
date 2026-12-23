@@ -472,11 +472,13 @@ function payRow(o){
   if(!o.payment_method||(o.payment_method==='cod'&&o.payment_status==='unpaid')) return '<div class="s" style="margin-top:4px">الدفع: عند الاستلام</div>';
   const st=PAYS[o.payment_status]||PAYS.unpaid;
   return `<div class="s" style="margin-top:8px;color:var(--ink)">الدفع: <b data-raw>${PAYN[o.payment_method]||''}</b> <span class="pill" style="background:${st[1]}">${st[0]}</span>${o.payment_ref?` · رقم العملية <b dir="ltr" style="font-family:monospace">${esc(o.payment_ref)}</b>`:''}</div>
-    ${o.payment_proof?`<a class="proof" data-proof="${esc(o.payment_proof)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px"><img alt="صورة الدفع" style="max-width:160px;max-height:220px;border-radius:8px;border:1px solid var(--line,#ddd)"></a>`:''}
+    ${o.payment_proof?`<a class="proof" data-proof="${esc(o.payment_proof)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px"><img alt="صورة الدفع" style="max-width:160px;max-height:220px;border-radius:8px;border:1px solid var(--line,#ddd)"></a><div class="acts"><a class="sbtn proof-dl" data-proof="${esc(o.payment_proof)}" data-name="chrili-paiement-${shortId(o.id)}.jpg" style="text-decoration:none;display:inline-flex;align-items:center">تنزيل صورة الدفع</a></div>`:''}
     ${o.payment_status==='pending'?`<p class="hint">افتح تطبيق <span data-raw>${PAYN[o.payment_method]}</span> وتأكّد أن مبلغ ${fmt(o.total)} وصل كما في صورة الدفع.</p><div class="acts"><button class="sbtn pri" onclick="payConfirm('${o.id}',true)">وصل المبلغ</button><button class="sbtn dan" onclick="payConfirm('${o.id}',false)">لم يصل</button></div>`:''}
     ${o.payment_status==='paid'||o.payment_status==='rejected'?`<div class="acts"><button class="sbtn" onclick="payConfirm('${o.id}',${o.payment_status!=='paid'})">${o.payment_status==='paid'?'إلغاء تأكيد الدفع':'تأكيد الدفع'}</button></div>`:''}`;
 }
 async function loadProofs(){
+  const dl=[...document.querySelectorAll('a.proof-dl[data-proof]:not([href])')];
+  dl.forEach(async e=>{ const { data:d } = await db.storage.from('payment-proofs').createSignedUrl(e.dataset.proof, 3600, { download:e.dataset.name }); if(d&&d.signedUrl) e.href=d.signedUrl; });
   const els=[...document.querySelectorAll('a.proof[data-proof]:not([href])')]; if(!els.length) return;
   const { data } = await db.storage.from('payment-proofs').createSignedUrls(els.map(e=>e.dataset.proof), 3600);
   (data||[]).forEach((d,i)=>{ if(d&&d.signedUrl){ els[i].href=d.signedUrl; els[i].querySelector('img').src=d.signedUrl; } });

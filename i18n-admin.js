@@ -502,5 +502,6 @@ window.CHRILI_FR_EXTRA = {
 "الإعدادات (التوصيل وفتح الحسابات)": "Paramètres (livraison et création des comptes)",
 "مخزون منخفض (3 أو أقل)": "Stock faible (3 ou moins)",
 "الموظف": "Employé",
-"افتح تطبيق": "Ouvrez l’application", "وتأكّد أن مبلغ": "et vérifiez que le montant de", "وصل كما في صورة الدفع.": "est bien arrivé, comme sur la capture."
+"افتح تطبيق": "Ouvrez l’application", "وتأكّد أن مبلغ": "et vérifiez que le montant de", "وصل كما في صورة الدفع.": "est bien arrivé, comme sur la capture.",
+"تنزيل صورة الدفع": "Télécharger la capture du paiement"
 };
