@@ -60,3 +60,4 @@
 - 2026-12-23 : [Designer] admin : graisses modérées (titres de carte et chiffres des statistiques en 600 au lieu de 800, libellés, étiquettes et petits boutons en 500 au lieu de 700), titre « نظرة عامة » à 20 px, chiffres à 22 px ; petits boutons secondaires avec un contour fin (le bouton « الإعدادات » était invisible sur le fond crème) ; cache chrili-v79
 - 2026-12-23 : admin, commandes (demande de Mohamedou) : bouton « تنزيل صورة الدفع » / « Télécharger la capture du paiement » sous chaque capture de paiement, qui enregistre l'image sur le téléphone (nom chrili-paiement-XXXXXXXX.jpg) ; toucher l'image l'ouvre toujours en grand ; cache chrili-v80
 - 2026-12-23 : مشروع أندرويد (TWA) في android/ + بناء ‎.aab‎ تلقائي في GitHub Actions (android-build)، وصورة العرض وأيقونة 512 للمتجر في store/
+- 2026-12-23 : سياسة الخصوصية: صورة الدفع، الإشعارات، كن نجماً، موقع التوصيل (اختياري)، البريد للتواصل
