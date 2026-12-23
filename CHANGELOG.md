@@ -61,3 +61,4 @@
 - 2026-12-23 : admin, commandes (demande de Mohamedou) : bouton « تنزيل صورة الدفع » / « Télécharger la capture du paiement » sous chaque capture de paiement, qui enregistre l'image sur le téléphone (nom chrili-paiement-XXXXXXXX.jpg) ; toucher l'image l'ouvre toujours en grand ; cache chrili-v80
 - 2026-12-23 : مشروع أندرويد (TWA) في android/ + بناء ‎.aab‎ تلقائي في GitHub Actions (android-build)، وصورة العرض وأيقونة 512 للمتجر في store/
 - 2026-12-23 : سياسة الخصوصية: صورة الدفع، الإشعارات، كن نجماً، موقع التوصيل (اختياري)، البريد للتواصل
+- 2026-12-23 : روبوت واتساب (wa-bot): قائمة طلباتي/الدفع/التوصيل/التحدث مع شخص، سجل wa_messages — ينتظر حساب WhatsApp Business من Meta
