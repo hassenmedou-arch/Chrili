@@ -6,6 +6,8 @@
 name: android-build
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   aab:
     runs-on: ubuntu-latest
@@ -42,6 +44,13 @@ jobs:
           name: chrili-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
+      - name: Publish to aab-build branch
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          mkdir -p /tmp/out && cp "$AAB" /tmp/out/chrili-release.aab
+          cd /tmp/out && git init -q && git checkout -q -b aab-build
+          git -c user.name=ci -c user.email=ci@local add . && git -c user.name=ci -c user.email=ci@local commit -qm "aab ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" aab-build
       - name: Clean
         if: always()
         run: rm -f "$RUNNER_TEMP/chrili.keystore"
