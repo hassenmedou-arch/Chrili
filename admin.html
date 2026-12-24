@@ -361,6 +361,8 @@ async function editShipping(){
     <label>سعر التوصيل (أوقية)</label><input class="field" id="sFee" inputmode="numeric" value="${esc(g('shipping_fee')??120)}">
     <label>التوصيل مجاني ابتداءً من (أوقية)</label><input class="field" id="sFree" inputmode="numeric" value="${esc(g('free_shipping_from')??10000)}">
     <p class="hint">يُطبَّق على الطلبات الجديدة فقط.</p>
+    <label>خصم من رصيد الموصّل عن كل توصيلة (أوقية)</label><input class="field" id="sCut" inputmode="numeric" value="${esc(g('driver_delivery_cut')??0)}">
+    <p class="hint">0 = بدون خصم. يُخصم تلقائياً من رصيد الموصّل عند «تم التوصيل».</p>
     <h3 style="margin-top:18px">فتح الحسابات</h3>
     <label>طريقة تأكيد رقم الزبون</label><select id="sMode">
       <option value="2" ${Number(g('signup_mode')??1)===2?'selected':''}>رسالة واتساب يرسلها الزبون، وأنا أؤكّد (مجاني)</option>
@@ -384,6 +386,9 @@ async function editShipping(){
     const r2=await db.from('app_settings').update({value:free, updated_at:new Date().toISOString()}).eq('key','free_shipping_from');
     const r3=await db.from('app_settings').update({value:Number($('sMode').value), updated_at:new Date().toISOString()}).eq('key','signup_mode');
     const r4=await db.from('app_settings').update({value:Number(wa), updated_at:new Date().toISOString()}).eq('key','whatsapp_number');
+    const cut=Number($('sCut').value); if(!(cut>=0)){ busy(false); return toast('خصم الموصّل: رقم صحيح'); }
+    const r5=await db.from('app_settings').update({value:cut, updated_at:new Date().toISOString()}).eq('key','driver_delivery_cut');
+    if(r5.error){ busy(false); return toast('تعذّر حفظ خصم الموصّل'); }
     const rp=await Promise.all(Object.entries(pays).map(([k,v])=>db.from('app_settings').update({value:v?Number(v):0, updated_at:new Date().toISOString()}).eq('key',k)));
     if(r1.error||r2.error||r3.error||r4.error||rp.some(x=>x.error)){ busy(false); return toast('تعذّر الحفظ'); }
     closeSheet(); toast('تم حفظ الإعدادات'); renderStats();
@@ -896,7 +901,7 @@ async function renderUsers(){
       ${(u.id===me.id||u.role==='admin')?'':u.role==='merchant'?`<div class="acts"><button class="sbtn" onclick="go('partners')">إدارته من تبويب التجّار</button><button class="sbtn" onclick="resetPw('${u.id}')">كلمة مرور جديدة</button></div>`:`<div class="acts">${u.role==='staff'
         ?`<button class="sbtn dan" onclick="setRole('${u.id}','customer')">إزالة صلاحية الموظف</button>`
         :u.role==='driver'
-        ?`<button class="sbtn dan" onclick="setRole('${u.id}','customer')">إزالة صلاحية الموصّل</button>`
+        ?`<button class="sbtn pri" onclick="walletSheet('${u.id}')">الرصيد والشحن</button><button class="sbtn dan" onclick="setRole('${u.id}','customer')">إزالة صلاحية الموصّل</button>`
         :`<button class="sbtn pri" onclick="setRole('${u.id}','staff')">اجعله موظفاً</button><button class="sbtn" onclick="setRole('${u.id}','driver')">اجعله موصّلاً</button>`}
         <button class="sbtn" onclick="resetPw('${u.id}')">كلمة مرور جديدة</button></div>`}
     </div>`).join('')}</div>`;
@@ -998,6 +1003,26 @@ function resetPw(id){
 function filterUsers(){
   const q=$('uq').value.trim();
   document.querySelectorAll('#ulist .card').forEach(c=>c.style.display=(!q||c.dataset.k.includes(q))?'':'none');
+}
+async function walletSheet(id){
+  const u=USERS.find(x=>x.id===id)||{};
+  const { data, error } = await db.rpc('driver_wallet',{ p_driver:id });
+  if(error) return toast('تعذّر: '+error.message);
+  const K={topup:'شحن',delivery_fee:'خصم توصيل',adjust:'تعديل'};
+  sheet(`<h3>رصيد الموصّل</h3><p class="s"><span data-raw>${esc(u.full_name||u.phone||'')}</span></p>
+    <div class="hd" style="margin:12px 0"><span class="t">الرصيد الحالي</span><span class="t" style="color:${data.balance<0?'var(--danger,#c0392b)':'var(--brand)'}" dir="ltr">${fmt(data.balance)}</span></div>
+    <label>مبلغ الشحن (أوقية)</label><input class="field" id="wAmt" inputmode="numeric" placeholder="مثلاً 1000">
+    <label>ملاحظة (اختياري)</label><input class="field" id="wNote" maxlength="200">
+    <button class="btn" id="wBtn">شحن الرصيد</button>
+    <h3 style="margin-top:18px">آخر العمليات</h3>
+    ${(data.recent||[]).length?data.recent.map(r=>`<div class="s" style="display:flex;justify-content:space-between;border-top:1px solid var(--line,#eee);padding:8px 0"><span>${K[r.kind]||r.kind}${r.order?' · '+r.order:''}${r.note?' · <span data-raw>'+esc(r.note)+'</span>':''}<br><small>${day(r.at)}</small></span><b dir="ltr" style="color:${r.amount<0?'#c0392b':'#2E7D5B'}">${r.amount>0?'+':''}${fmt(r.amount)}</b></div>`).join(''):'<p class="hint">لا توجد عمليات بعد.</p>'}
+    <button class="btn" style="background:var(--bg);color:var(--ink);margin-top:10px" onclick="closeSheet()">إغلاق</button>`);
+  $('wBtn').onclick=async()=>{
+    const a=Number($('wAmt').value); if(!(a>0)) return toast('أدخل مبلغاً صحيحاً');
+    const { error:e } = await db.rpc('driver_wallet_add',{ p_driver:id, p_amount:a, p_kind:'topup', p_note:$('wNote').value });
+    if(e) return toast('تعذّر: '+e.message);
+    toast('تم شحن الرصيد'); walletSheet(id);
+  };
 }
 function setRole(id,role){
   const name=(USERS.find(u=>u.id===id)||{}).full_name||'';

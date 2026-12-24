@@ -105,6 +105,7 @@ header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff}
       <div><b id="nWay">0</b><span>في الطريق</span></div>
       <div><b id="nCash">0</b><span>للتحصيل (أوقية)</span></div>
     </div>
+    <div class="order" id="wallet" style="margin-top:0"></div>
     <p class="upd" id="upd"></p>
     <div id="list"></div>
   </div>
@@ -162,6 +163,15 @@ async function load(manual){
   if (before.size && ROWS.some(o => !before.has(o.id) && o.status !== 'delivered')) { toast('طلب توصيل جديد'); try{ navigator.vibrate && navigator.vibrate(300); }catch(e){} }
   $('upd').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) + ' · يتحدّث كل دقيقة';
   render();
+  loadWallet();
+}
+async function loadWallet(){
+  const { data, error } = await db.rpc('driver_wallet');
+  if (error || !data) return;
+  const K = { topup:'شحن من اشريلي', delivery_fee:'خصم توصيلة', adjust:'تعديل' };
+  const last = (data.recent||[]).slice(0,3).map(r => `<div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:4px"><span>${K[r.kind]||r.kind}${r.order?' · '+r.order:''}</span><span dir="ltr" style="color:${r.amount<0?'var(--danger)':'var(--ok)'}">${r.amount>0?'+':''}${fmt(r.amount)}</span></div>`).join('');
+  $('wallet').innerHTML = `<div class="oh"><span style="font-weight:700">رصيدي</span><span style="font-size:22px;font-weight:700;color:${data.balance<0?'var(--danger)':'var(--brand)'}" dir="ltr">${fmt(data.balance)} <small style="font-size:13px">MRU</small></span></div>
+    ${Number(data.cut)>0?`<div style="font-size:13px;color:var(--muted)">يُخصم <span dir="ltr">${fmt(data.cut)}</span> أوقية عن كل توصيلة</div>`:''}${last}`;
 }
 
 const ST = { confirmed:['للتوصيل','#B8862B'], shipping:['في الطريق','#1f4e79'], delivered:['تم التوصيل','#2E7D5B'] };
