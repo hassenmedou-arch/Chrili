@@ -11,3 +11,7 @@
 
 /merchant*
   X-Robots-Tag: noindex
+
+/driver*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store

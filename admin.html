@@ -429,9 +429,10 @@ async function renderStats(){
 
 /* ================== الطلبات ================== */
 async function renderOrders(){
-  let q=db.from('orders').select('id,total,status,created_at,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_proof,payment_status,payment_submitted_at,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
+  let q=db.from('orders').select('id,total,status,created_at,driver_id,address,delivery_lat,delivery_lng,delivery_accuracy,phone,customer_name,payment_method,payment_ref,payment_proof,payment_status,payment_submitted_at,profiles(full_name,phone_verified),order_items(qty,unit_price,prep_status,merchant_id,celebrity_id,ref_code,products(name))').order('created_at',{ascending:false}).limit(200);
   if(orderFilter==='paycheck') q=q.eq('payment_status','pending'); else if(orderFilter!=='all') q=q.eq('status',orderFilter);
-  const [{ data, error }] = await Promise.all([q, loadMerchants(), CELEBS.length?null:loadCatalog()]);
+  const [{ data, error }, dr] = await Promise.all([q, db.from('profiles').select('id,full_name,phone').eq('role','driver').order('full_name'), loadMerchants(), CELEBS.length?null:loadCatalog()]);
+  DRIVERS = dr.data || [];
   if(error) return fail('تعذّر تحميل الطلبات', error);
   const opts=[['all','كل الطلبات'],['paycheck','دفعات تنتظر التحقق'],...Object.entries(STATUS).map(([k,v])=>[k,v[0]])];
   $('main').innerHTML=`
@@ -453,9 +454,23 @@ function orderCard(o){
     <div class="s" style="color:var(--ink);margin-top:8px">${items}</div>
     <div class="hd" style="margin-top:8px"><span class="t">الإجمالي</span><span class="t" style="color:var(--brand)">${fmt(o.total)}</span></div>
     ${payRow(o)}
+    ${driverRow(o)}
     ${waRemind(o)}
     ${next.length?`<div class="acts">${next.map(([s,l,c])=>`<button class="sbtn ${c}" onclick="setStatus('${o.id}','${s}')">${l}</button>`).join('')}</div>`:''}
   </div>`;
+}
+let DRIVERS=[];
+function driverRow(o){
+  if(!['new','confirmed','shipping'].includes(o.status)) { const d=DRIVERS.find(x=>x.id===o.driver_id); return d?`<div class="s" style="margin-top:6px">الموصّل: <span data-raw>${esc(d.full_name||d.phone)}</span></div>`:''; }
+  if(!DRIVERS.length) return `<p class="hint">لا يوجد موصّلون بعد — من تبويب المستخدمين اضغط «اجعله موصّلاً».</p>`;
+  return `<div class="s" style="margin-top:8px;color:var(--ink)">الموصّل: <select onchange="assignDriver('${o.id}',this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--line,#ddd);font-family:inherit">
+    <option value="">— بدون —</option>${DRIVERS.map(d=>`<option value="${d.id}" ${d.id===o.driver_id?'selected':''} data-raw>${esc(d.full_name||d.phone)}</option>`).join('')}</select>
+    ${o.driver_id&&o.status==='new'?'<span class="hint" style="display:inline"> · أكّد الطلب ليظهر عند الموصّل</span>':''}</div>`;
+}
+async function assignDriver(id,did){
+  const { error } = await db.from('orders').update({driver_id: did||null}).eq('id',id);
+  if(error) return toast('تعذّر: '+error.message);
+  toast(did?'أُسند الطلب للموصّل':'أُلغي الإسناد');
 }
 const PAYN={cod:'عند الاستلام',bankily:'Bankily',masrvi:'Masrvi',sedad:'Sedad'};
 function waRemind(o){
@@ -860,7 +875,7 @@ function editCeleb(id){
 async function renderUsers(){
   const { data, error } = await fetchAll(()=>db.from('profiles').select('id,full_name,phone,role,created_at,phone_verified,verify_code').order('created_at',{ascending:false}).order('id'));
   if(error) return fail('تعذّر تحميل المستخدمين', error);
-  const roleL={customer:'زبون',celebrity:'مشهور',staff:'موظف',admin:'مدير',merchant:'تاجر'}, roleC={customer:'#6b726f',celebrity:'#6b3fa0',staff:'#1f4e79',admin:'#14213D',merchant:'#b7791f'};
+  const roleL={customer:'زبون',celebrity:'مشهور',staff:'موظف',admin:'مدير',merchant:'تاجر',driver:'موصّل'}, roleC={customer:'#6b726f',celebrity:'#6b3fa0',staff:'#1f4e79',admin:'#14213D',merchant:'#b7791f',driver:'#2E7D5B'};
   USERS=data;
   const admins=data.filter(u=>u.role==='staff').length;
   $('main').innerHTML=`<div class="toolbar"><span style="font-weight:800;font-size:17px">${data.length} مستخدم مسجّل · ${admins} موظف</span></div>
@@ -880,7 +895,9 @@ async function renderUsers(){
       <div class="s">${esc(u.phone)} ${u.phone_verified===false?'<span class="pill" style="background:#b7791f">غير مؤكّد</span>':'<span style="color:#2E7D5B">مؤكّد</span>'} · سجّل في ${day(u.created_at)}</div>
       ${(u.id===me.id||u.role==='admin')?'':u.role==='merchant'?`<div class="acts"><button class="sbtn" onclick="go('partners')">إدارته من تبويب التجّار</button><button class="sbtn" onclick="resetPw('${u.id}')">كلمة مرور جديدة</button></div>`:`<div class="acts">${u.role==='staff'
         ?`<button class="sbtn dan" onclick="setRole('${u.id}','customer')">إزالة صلاحية الموظف</button>`
-        :`<button class="sbtn pri" onclick="setRole('${u.id}','staff')">اجعله موظفاً</button>`}
+        :u.role==='driver'
+        ?`<button class="sbtn dan" onclick="setRole('${u.id}','customer')">إزالة صلاحية الموصّل</button>`
+        :`<button class="sbtn pri" onclick="setRole('${u.id}','staff')">اجعله موظفاً</button><button class="sbtn" onclick="setRole('${u.id}','driver')">اجعله موصّلاً</button>`}
         <button class="sbtn" onclick="resetPw('${u.id}')">كلمة مرور جديدة</button></div>`}
     </div>`).join('')}</div>`;
 }
@@ -986,11 +1003,13 @@ function setRole(id,role){
   const name=(USERS.find(u=>u.id===id)||{}).full_name||'';
   const msg = role==='staff'
     ? `سيستطيع «${name}» إدارة الطلبات والمنتجات والمشاهير (دون المستخدمين). هل أنت متأكد؟`
-    : `إزالة صلاحية الموظف من «${name}»؟`;
+    : role==='driver'
+    ? `سيرى «${name}» فقط الطلبات التي تسندها إليه (اسم الزبون ورقمه وعنوانه) من واجهة التوصيل. هل أنت متأكد؟`
+    : `إزالة الصلاحية من «${name}»؟`;
   confirmBox(msg, async()=>{
     const { error } = await db.from('profiles').update({role}).eq('id',id);
     if(error) return toast('تعذّر التحديث: '+error.message);
-    toast(role==='staff'?'أصبح موظفاً':'تمت إزالة الصلاحية'); renderUsers();
+    toast(role==='staff'?'أصبح موظفاً':role==='driver'?'أصبح موصّلاً':'تمت إزالة الصلاحية'); renderUsers();
   });
 }
 

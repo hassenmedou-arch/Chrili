@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اشريلي — التوصيل</title>
+<meta name="theme-color" content="#14213D">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon-cs-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cormorant+Garamond:wght@600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F4EF;--card:#fff;--ink:#1d2321;--muted:#5f6763;--line:#E6E0D4;--brand:#14213D;--gold:#E3A33B;--ok:#2E7D5B;--danger:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,a.b{font-family:inherit;cursor:pointer;border:none;text-decoration:none}
+.hidden{display:none!important}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--brand)}
+.card{background:#fff;width:100%;max-width:380px;border-radius:20px;padding:28px 22px}
+.moto{width:84px;height:84px;border-radius:22px;background:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
+.brand{text-align:center}
+.brand b{font-family:'Amiri',serif;font-size:30px;color:var(--brand);display:block;line-height:1.1}
+.brand small{font-family:'Cormorant Garamond',serif;letter-spacing:4px;color:#B8862B;font-size:13px}
+.title{text-align:center;font-weight:700;font-size:18px;margin:14px 0 2px}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin-bottom:6px}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
+.field{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;outline:none}
+.field:focus{border-color:var(--brand)}
+.btn{width:100%;padding:14px;border-radius:12px;background:var(--brand);color:#fff;font-size:17px;font-weight:700;margin-top:18px}
+.err{color:var(--danger);font-size:14px;margin-top:10px;min-height:18px;text-align:center}
+.lang{display:block;margin:14px auto 0;background:none;color:var(--muted);font-size:14px;text-decoration:underline}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff}
+.top{max-width:640px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top .mini{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.top h1{font-size:17px;font-weight:700;flex:1}
+.top button{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+.wrap{max-width:640px;margin:0 auto;padding:6px 14px 60px}
+.sum{display:flex;gap:8px;margin:12px 0}
+.sum div{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.sum b{display:block;font-size:22px}
+.sum span{font-size:13px;color:var(--muted)}
+.upd{color:var(--muted);font-size:13px;text-align:center;margin-bottom:4px}
+.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.order.done{opacity:.65}
+.oh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ref{font-weight:700;font-size:16px;direction:ltr}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;color:#fff;font-size:12.5px;font-weight:500}
+.who{font-size:17px;font-weight:700;margin-top:8px}
+.addr{color:var(--muted);font-size:14.5px;margin-top:2px}
+.items{font-size:14px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.cash{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF6E3;font-weight:700}
+.cash.paid{background:#EAF5EF;color:var(--ok)}
+.row{display:flex;gap:8px;margin-top:10px}
+.row>*{flex:1;min-height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:15px}
+.b-line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.b-go{background:var(--brand);color:#fff}
+.b-ok{background:var(--ok);color:#fff}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2321;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<section id="auth">
+  <form class="card" id="loginForm">
+    <div class="moto" aria-hidden="true">
+      <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="15" cy="44" r="9"/><circle cx="49" cy="44" r="9"/>
+        <path d="M15 44h14l8-14h9l3 14"/><path d="M37 30l-5-9h-7"/><path d="M46 30l-3-8h-6"/>
+        <rect x="18" y="20" width="12" height="10" rx="2" stroke="#E3A33B"/>
+      </svg>
+    </div>
+    <div class="brand"><b>اشريلي</b><small>CHRILI</small></div>
+    <p class="title">واجهة التوصيل</p>
+    <p class="hint">للموصّلين فقط — سجّل الدخول برقمك</p>
+    <label for="lPhone">رقم الهاتف</label>
+    <input class="field" id="lPhone" inputmode="numeric" maxlength="8" placeholder="8 أرقام" dir="ltr" autocomplete="username">
+    <label for="lPw">كلمة المرور</label>
+    <input class="field" id="lPw" type="password" placeholder="••••••" dir="ltr" autocomplete="current-password">
+    <button class="btn" id="lBtn" type="submit">دخول</button>
+    <p class="err" id="lErr"></p>
+    <button type="button" class="lang" onclick="toggleLang()">Français</button>
+  </form>
+</section>
+
+<section id="denied" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--brand)">
+  <div class="card" style="text-align:center">
+    <p class="title">هذا الحساب ليس حساب موصّل</p>
+    <p class="hint">اطلب من إدارة اشريلي أن تجعل حسابك «موصّلاً».</p>
+    <button class="btn" onclick="logout()">خروج</button>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <header><div class="top">
+    <div class="mini" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="44" r="9"/><circle cx="49" cy="44" r="9"/><path d="M15 44h14l8-14h9l3 14"/><path d="M37 30l-5-9h-7"/></svg></div>
+    <h1 id="hello">توصيلاتي</h1>
+    <button onclick="load(true)">تحديث</button>
+    <button onclick="logout()">خروج</button>
+  </div></header>
+  <div class="wrap">
+    <div class="sum">
+      <div><b id="nTodo">0</b><span>للتوصيل</span></div>
+      <div><b id="nWay">0</b><span>في الطريق</span></div>
+      <div><b id="nCash">0</b><span>للتحصيل (أوقية)</span></div>
+    </div>
+    <p class="upd" id="upd"></p>
+    <div id="list"></div>
+  </div>
+</section>
+<div id="toast" role="status"></div>
+
+<script src="i18n.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://soutfsbptogvhcjutdxo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_VTNKZA6xE9jGqQvCDk4yow_2tn5uvqu';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n||0).toLocaleString('fr-FR');
+const FR = () => window.CHRILI_LANG === 'fr';
+let me = null, ROWS = [], timer = null;
+
+function show(id, on){ $(id).classList.toggle('hidden', !on); }
+let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2600); }
+function toggleLang(){ try{ localStorage.setItem('chrili_lang', FR() ? 'ar' : 'fr'); }catch(e){} location.reload(); }
+
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const phone = $('lPhone').value.trim(), pw = $('lPw').value;
+  $('lErr').textContent = '';
+  if (!/^\d{8}$/.test(phone)) return $('lErr').textContent = 'رقم الهاتف يجب أن يكون 8 أرقام';
+  $('lBtn').disabled = true;
+  const { error } = await db.auth.signInWithPassword({ email: phone + '@chrili.app', password: pw });
+  $('lBtn').disabled = false;
+  if (error) $('lErr').textContent = 'الرقم أو كلمة المرور غير صحيحة';
+};
+async function logout(){ clearInterval(timer); await db.auth.signOut(); location.replace('driver.html'); }
+
+async function onSignedIn(user){
+  const { data: p } = await db.from('profiles').select('full_name, role').eq('id', user.id).maybeSingle();
+  ['auth','denied','app'].forEach(x => show(x, false));
+  if (!p || !['driver','admin','staff'].includes(p.role)) { show('denied', true); return; }
+  me = { id: user.id, name: p.full_name || '', role: p.role };
+  $('hello').innerHTML = '<span data-raw>' + esc(me.name || '') + '</span>';
+  show('app', true);
+  await load();
+  clearInterval(timer); timer = setInterval(load, 60000);
+}
+db.auth.onAuthStateChange((ev, session) => {
+  if (session?.user) { if (!me || me.id !== session.user.id) setTimeout(() => onSignedIn(session.user), 0); }
+  else { me = null; clearInterval(timer); ['app','denied'].forEach(x => show(x, false)); show('auth', true); }
+});
+
+async function load(manual){
+  const { data, error } = await db.rpc('driver_my_orders');
+  if (error) { if (manual) toast('تعذّر التحميل: ' + error.message); return; }
+  const before = new Set(ROWS.map(o => o.id));
+  ROWS = data || [];
+  if (before.size && ROWS.some(o => !before.has(o.id) && o.status !== 'delivered')) { toast('طلب توصيل جديد'); try{ navigator.vibrate && navigator.vibrate(300); }catch(e){} }
+  $('upd').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) + ' · يتحدّث كل دقيقة';
+  render();
+}
+
+const ST = { confirmed:['للتوصيل','#B8862B'], shipping:['في الطريق','#1f4e79'], delivered:['تم التوصيل','#2E7D5B'] };
+const PAYN = { cod:'نقداً عند الاستلام', bankily:'Bankily', masrvi:'Masrvi', sedad:'Sedad' };
+
+function cashInfo(o){
+  const cod = !o.payment_method || o.payment_method === 'cod';
+  if (o.payment_status === 'paid') return `<div class="cash paid">مدفوع مسبقاً — لا تحصّل شيئاً</div>`;
+  if (cod) return `<div class="cash">حصّل من الزبون: <span dir="ltr">${fmt(o.total)}</span> أوقية</div>`;
+  return `<div class="cash">الدفع عبر <span data-raw>${PAYN[o.payment_method]||''}</span> لم يُؤكَّد بعد — اتصل بالإدارة قبل التسليم</div>`;
+}
+
+function render(){
+  const open = ROWS.filter(o => o.status !== 'delivered');
+  $('nTodo').textContent = ROWS.filter(o => o.status === 'confirmed').length;
+  $('nWay').textContent = ROWS.filter(o => o.status === 'shipping').length;
+  $('nCash').textContent = fmt(open.filter(o => (!o.payment_method || o.payment_method === 'cod') && o.payment_status !== 'paid').reduce((s,o) => s + Number(o.total||0), 0));
+  if (!ROWS.length) { $('list').innerHTML = '<div class="empty">لا توجد طلبات مسندة إليك الآن</div>'; return; }
+  $('list').innerHTML = ROWS.map(o => {
+    const ph = String(o.phone||'').replace(/\D/g,'').slice(-8);
+    const st = ST[o.status] || [o.status,'#666'];
+    const map = (o.lat != null && o.lng != null) ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`
+      : (o.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address + ' Nouakchott')}` : '');
+    const items = (o.items||[]).map(i => `<span data-raw>${esc((FR() && i.name_fr) || i.name)}</span> × ${i.qty}`).join('، ');
+    const done = o.status === 'delivered';
+    return `<div class="order ${done?'done':''}">
+      <div class="oh"><span class="ref">${o.id.slice(0,8).toUpperCase()}</span><span class="pill" style="background:${st[1]}">${st[0]}</span></div>
+      <div class="who"><span data-raw>${esc(o.customer_name||'—')}</span></div>
+      <div class="addr"><span data-raw>${esc(o.address||'')}</span>${o.lat!=null?' · <span>موقع GPS متوفر</span>':''}</div>
+      <div class="items">${items}</div>
+      ${done?'':cashInfo(o)}
+      ${done?'':`<div class="row">
+        ${ph.length===8?`<a class="b b-line" href="tel:+222${ph}">اتصال</a><a class="b b-line" target="_blank" rel="noopener" href="https://wa.me/222${ph}">واتساب</a>`:''}
+        ${map?`<a class="b b-line" target="_blank" rel="noopener" href="${map}">الخريطة</a>`:''}
+      </div>
+      <div class="row">
+        ${o.status==='confirmed'?`<button class="b-go" onclick="setSt('${o.id}','shipping')">استلمت الطلب — في الطريق</button>`:''}
+        <button class="b-ok" onclick="setSt('${o.id}','delivered')">تم التوصيل</button>
+      </div>`}
+    </div>`;
+  }).join('');
+}
+
+async function setSt(id, s){
+  const o = ROWS.find(x => x.id === id);
+  if (s === 'delivered') {
+    const cod = o && (!o.payment_method || o.payment_method === 'cod') && o.payment_status !== 'paid';
+    if (!confirm(cod ? `هل سلّمت الطلب وحصّلت ${fmt(o.total)} أوقية؟` : 'هل سلّمت الطلب للزبون؟')) return;
+  }
+  const { error } = await db.rpc('driver_set_status', { p_order: id, p_status: s });
+  if (error) return toast('تعذّر: ' + error.message);
+  toast(s === 'shipping' ? 'أُبلغ الزبون أن طلبه في الطريق' : 'تم تسجيل التوصيل');
+  db.functions.invoke('push', { body: { action:'order', order_id:id } }).catch(()=>{});
+  load();
+}
+</script>
+</body>
+</html>

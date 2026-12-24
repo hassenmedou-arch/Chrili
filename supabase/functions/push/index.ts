@@ -99,8 +99,14 @@ Deno.serve(async (req) => {
       return json({ ...r1, whatsapp: wa });
     }
 
+    // الموصّل المسند إليه الطلب يستطيع إبلاغ الزبون بحالة طلبه فقط (action 'order')
+    let isDriver = false;
+    if (body.action === 'order') {
+      const { data: od } = await admin.from('orders').select('driver_id').eq('id', body.order_id).maybeSingle();
+      isDriver = !!od && od.driver_id === u.user.id;
+    }
     const { data: staff } = await user.rpc('is_staff');
-    if (!staff) return json({ error: 'غير مسموح' }, 403);
+    if (!staff && !isDriver) return json({ error: 'غير مسموح' }, 403);
 
     if (body.action === 'payment') {
       const { data: o } = await admin.from('orders').select('id,user_id,payment_status').eq('id', body.order_id).maybeSingle();
