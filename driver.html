@@ -65,14 +65,11 @@ header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff}
 <section id="auth">
   <form class="card" id="loginForm">
     <div class="moto" aria-hidden="true">
-      <svg width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="15" cy="44" r="9"/><circle cx="49" cy="44" r="9"/>
-        <path d="M15 44h14l8-14h9l3 14"/><path d="M37 30l-5-9h-7"/><path d="M46 30l-3-8h-6"/>
-        <rect x="18" y="20" width="12" height="10" rx="2" stroke="#E3A33B"/>
-      </svg>
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h7.5l2.6-6.2"/><path d="M18.1 11.3 16.6 6.5H14.2"/><path d="M3 14.2h6.3l1.6 3.3"/><rect x="3" y="7.4" width="6.2" height="4.8" rx="1" stroke="#E3A33B"/><path d="M6.1 7.4v4.8" stroke="#E3A33B"/></svg>
     </div>
     <div class="brand"><b>اشريلي</b><small>CHRILI</small></div>
     <p class="title">واجهة التوصيل</p>
+    <a href="index.html" style="display:block;text-align:center;font-size:13px;color:var(--muted);margin:-4px 0 6px">لست موصّلاً؟ ارجع إلى المتجر</a>
     <p class="hint">للموصّلين فقط — سجّل الدخول برقمك</p>
     <label for="lPhone">رقم الهاتف</label>
     <input class="field" id="lPhone" inputmode="numeric" maxlength="8" placeholder="8 أرقام" dir="ltr" autocomplete="username">
@@ -94,7 +91,7 @@ header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff}
 
 <section id="app" class="hidden">
   <header><div class="top">
-    <div class="mini" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="44" r="9"/><circle cx="49" cy="44" r="9"/><path d="M15 44h14l8-14h9l3 14"/><path d="M37 30l-5-9h-7"/></svg></div>
+    <div class="mini" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h7.5l2.6-6.2"/><path d="M18.1 11.3 16.6 6.5H14.2"/><path d="M3 14.2h6.3l1.6 3.3"/><rect x="3" y="7.4" width="6.2" height="4.8" rx="1" stroke="#E3A33B"/><path d="M6.1 7.4v4.8" stroke="#E3A33B"/></svg></div>
     <h1 id="hello">توصيلاتي</h1>
     <button onclick="load(true)">تحديث</button>
     <button onclick="logout()">خروج</button>
