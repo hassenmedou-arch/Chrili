@@ -1059,9 +1059,8 @@ function renderCart(){
     </div>`; }).join('');
   const ship=sub>=SHIP.free?0:SHIP.fee;
   el.innerHTML=rows+`<button class="back" style="margin:4px 0 12px" onclick="go(CUR?'store':'home',CUR)">＋ أضف منتجات أخرى</button><div class="summary">
-    <div class="row"><span>المجموع الفرعي</span><span>${fmt(sub)}</span></div>
-    <div class="row"><span>التوصيل</span><span>${ship?fmt(ship):'مجاني'}</span></div>
-    <div class="row total"><span>الإجمالي</span><span>${fmt(sub+ship)}</span></div>
+    <div class="row total"><span>ثمن المنتجات (يُدفع في التطبيق)</span><span>${fmt(sub)}</span></div>
+    <div class="row"><span>التوصيل (نقداً للموصّل عند الاستلام)</span><span>${ship?fmt(ship):'مجاني'}</span></div>
     <label>عنوان التوصيل</label>
     <button type="button" class="locbtn ${window.LOC?'on':''}" id="locBtn" onclick="getLoc()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${window.LOC?'تم تحديد موقعك على الخريطة':'استعمل موقعي الحالي (Google Maps)'}</span></button>
     ${window.LOC?`<a class="locview" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${window.LOC.lat},${window.LOC.lng}">عرض الموقع على الخريطة</a>`:''}
@@ -1074,8 +1073,9 @@ function renderCart(){
 const PAY_NAMES={cod:'الدفع عند الاستلام',bankily:'Bankily',masrvi:'Masrvi',sedad:'Sedad'};
 const PAY_ST={unpaid:['غير مدفوع','#8B938E'],pending:['الدفع قيد التحقق','#b7791f'],paid:['مدفوع','#2E7D5B'],rejected:['لم نجد الدفع','#c0392b']};
 function payMethodsHtml(){
-  const ms=['cod',...['bankily','masrvi','sedad'].filter(m=>PAY[m])];
-  if(!ms.includes(PAYM)) PAYM='cod';
+  const online=['bankily','masrvi','sedad'].filter(m=>PAY[m]);
+  const ms=online.length?online:['cod'];
+  if(!ms.includes(PAYM)) PAYM=ms[0];
   if(ms.length<2) return '';
   return `<label>طريقة الدفع</label><div class="paym">${ms.map(m=>`<label class="${PAYM===m?'on':''}"><input type="radio" name="paym" value="${m}" ${PAYM===m?'checked':''} onchange="PAYM=this.value;renderCart()"><span data-raw>${m==='cod'?'':PAY_NAMES[m]}</span>${m==='cod'?PAY_NAMES.cod:''}</label>`).join('')}</div>`;
 }
@@ -1137,12 +1137,12 @@ async function checkout(){
   if(error){ reportError('checkout: '+error.message); busy('coBtn',false,'تأكيد الطلب'); return toast('تعذّر تسجيل الطلب: '+error.message); }
   if(window.LOC){ try{ await db.rpc('set_order_location',{ p_order:orderId, p_lat:window.LOC.lat, p_lng:window.LOC.lng, p_acc:window.LOC.acc }); }catch(e){ reportError('set_order_location: '+e.message); } }
   if(PAYM!=='cod' && PAY[PAYM]){ try{ await db.rpc('set_pay_intent',{ p_order:orderId, p_method:PAYM }); }catch(e){ reportError('set_pay_intent: '+(e.message||e)); } }
-  const { data: order } = await db.from('orders').select('total').eq('id',orderId).single();
+  const { data: order } = await db.from('orders').select('total,delivery_fee').eq('id',orderId).single();
   cart={}; saveCart(); window.ADDR=''; window.LOC=null;
   try{ db.functions.invoke('push',{ body:{ action:'new_order', order_id:orderId } }); }catch(e){}
   const wallet = PAYM!=='cod' && PAY[PAYM] && order;
   document.getElementById('doneBody').innerHTML=`<div class="big"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><h2>تم استلام طلبك</h2>
-    <p>رقم الطلب: <b>${orderId.slice(0,8).toUpperCase()}</b><br>${order?'المبلغ: <b>'+fmt(order.total)+'</b><br>':''}${wallet?'':'سنتصل بك على الرقم '+esc(me.phone)+' لتأكيد التوصيل.'}</p>
+    <p>رقم الطلب: <b>${orderId.slice(0,8).toUpperCase()}</b><br>${order?'ثمن المنتجات: <b>'+fmt(order.total)+'</b><br>'+(Number(order.delivery_fee)>0?'أجرة التوصيل: <b>'+fmt(order.delivery_fee)+'</b> نقداً للموصّل<br>':''):''}${wallet?'':'سنتصل بك على الرقم '+esc(me.phone)+' لتأكيد التوصيل.'}</p>
     <div class="d24" style="margin:10px auto 0;padding:10px 12px;border-radius:12px;background:var(--brand-soft,#eef2f8);color:var(--ink);font-weight:600;font-size:14.5px;max-width:340px">يصلك طلبك خلال 24 ساعة. سنرسل لك إشعاراً عندما يُستلم ويكون في الطريق إليك.</div>
     ${pushState()==='off'?`<button class="back" id="pushBtn" style="margin-top:8px" onclick="enablePush(false)">فعّل الإشعارات لتتابع طلبك</button>`:''}
     ${wallet?payBoxHtml(orderId,order.total,PAYM)+'<div class="hint" style="margin-top:8px;color:var(--muted);font-size:13.5px">أرسل صورة الدفع خلال 48 ساعة، وإلا يُلغى الطلب تلقائياً.</div>':''}

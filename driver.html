@@ -178,17 +178,17 @@ const ST = { confirmed:['للتوصيل','#B8862B'], shipping:['في الطري�
 const PAYN = { cod:'نقداً عند الاستلام', bankily:'Bankily', masrvi:'Masrvi', sedad:'Sedad' };
 
 function cashInfo(o){
-  const cod = !o.payment_method || o.payment_method === 'cod';
-  if (o.payment_status === 'paid') return `<div class="cash paid">مدفوع مسبقاً — لا تحصّل شيئاً</div>`;
-  if (cod) return `<div class="cash">حصّل من الزبون: <span dir="ltr">${fmt(o.total)}</span> أوقية</div>`;
-  return `<div class="cash">الدفع عبر <span data-raw>${PAYN[o.payment_method]||''}</span> لم يُؤكَّد بعد — اتصل بالإدارة قبل التسليم</div>`;
+  const fee = Number(o.delivery_fee||0);
+  if (o.payment_status !== 'paid') return `<div class="cash" style="background:#FDECEA;color:var(--danger)">ثمن المنتجات لم يُدفع بعد — لا تستلم الطلب، اتصل بالإدارة</div>`;
+  return `<div class="cash paid">ثمن المنتجات مدفوع في التطبيق</div>` +
+    (fee > 0 ? `<div class="cash">حصّل من الزبون أجرة التوصيل فقط: <span dir="ltr">${fmt(fee)}</span> أوقية نقداً</div>` : `<div class="cash paid">توصيل مجاني — لا تحصّل شيئاً</div>`);
 }
 
 function render(){
   const open = ROWS.filter(o => o.status !== 'delivered');
   $('nTodo').textContent = ROWS.filter(o => o.status === 'confirmed').length;
   $('nWay').textContent = ROWS.filter(o => o.status === 'shipping').length;
-  $('nCash').textContent = fmt(open.filter(o => (!o.payment_method || o.payment_method === 'cod') && o.payment_status !== 'paid').reduce((s,o) => s + Number(o.total||0), 0));
+  $('nCash').textContent = fmt(open.reduce((s,o) => s + Number(o.delivery_fee||0), 0));
   if (!ROWS.length) { $('list').innerHTML = '<div class="empty">لا توجد طلبات مسندة إليك الآن</div>'; return; }
   $('list').innerHTML = ROWS.map(o => {
     const ph = String(o.phone||'').replace(/\D/g,'').slice(-8);
@@ -218,8 +218,8 @@ function render(){
 async function setSt(id, s){
   const o = ROWS.find(x => x.id === id);
   if (s === 'delivered') {
-    const cod = o && (!o.payment_method || o.payment_method === 'cod') && o.payment_status !== 'paid';
-    if (!confirm(cod ? `هل سلّمت الطلب وحصّلت ${fmt(o.total)} أوقية؟` : 'هل سلّمت الطلب للزبون؟')) return;
+    const fee = o ? Number(o.delivery_fee||0) : 0;
+    if (!confirm(fee > 0 ? `هل سلّمت الطلب وحصّلت أجرة التوصيل ${fmt(fee)} أوقية؟` : 'هل سلّمت الطلب للزبون؟')) return;
   }
   const { error } = await db.rpc('driver_set_status', { p_order: id, p_status: s });
   if (error) return toast('تعذّر: ' + error.message);
