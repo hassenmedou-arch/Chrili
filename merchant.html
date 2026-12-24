@@ -283,7 +283,7 @@ function render(){
         ${closed||PREVIEW?'':`<div class="acts">
           ${i.prep_status==='pending'?`<button class="b-prep" onclick="setSt('${i.item_id}','preparing')">بدأت التجهيز</button>`:''}
           ${i.prep_status!=='ready'?`<button class="b-ready" onclick="setSt('${i.item_id}','ready')">جاهز للاستلام</button>`:''}
-          ${i.prep_status!=='pending'?`<button class="b-undo" onclick="setSt('${i.item_id}','${i.prep_status==='ready'?'preparing':'pending'}')" aria-label="تراجع">↩️ تراجع</button>`:''}
+          ${i.prep_status!=='pending'?`<button class="b-undo" onclick="setSt('${i.item_id}','${i.prep_status==='ready'?'preparing':'pending'}')" aria-label="تراجع">تراجع</button>`:''}
         </div>`}`).join('')}
     </div>`;
   }).join('') || `<div class="empty">${filter==='todo'?'لا توجد طلبات بانتظار التجهيز':'لا شيء هنا'}</div>`;
@@ -331,7 +331,7 @@ function setView(v){
 function sheet(html){ $('sheetRoot').innerHTML = `<div class="sheet-bg"><div class="sheet">${html}</div></div>`; }
 function closeSheet(){ $('sheetRoot').innerHTML = ''; }
 function statusPill(p){
-  if (p.review_status === 'pending') return '<span class="pill" style="background:#b7791f">بانتظار موافقة اشريلي</span>';
+  if (p.review_status === 'pending') return '<span class="pill" style="background:#8A5A12">بانتظار موافقة اشريلي</span>';
   if (p.review_status === 'rejected') return '<span class="pill" style="background:var(--danger)">مرفوض</span>';
   if (!p.active) return '<span class="pill" style="background:#888">مخفي</span>';
   return '<span class="pill" style="background:var(--ok)">منشور</span>';

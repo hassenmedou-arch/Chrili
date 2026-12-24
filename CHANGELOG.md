@@ -63,3 +63,4 @@
 - 2026-12-23 : سياسة الخصوصية: صورة الدفع، الإشعارات، كن نجماً، موقع التوصيل (اختياري)، البريد للتواصل
 - 2026-12-23 : روبوت واتساب (wa-bot): قائمة طلباتي/الدفع/التوصيل/التحدث مع شخص، سجل wa_messages — ينتظر حساب WhatsApp Business من Meta
 - 2026-12-24 : [Designer] espace influenceur : chiffres des statistiques à 19 px (plus de « أوقية » renvoyé à la ligne), pastilles de statut à coins de 8 px (les longues restent lisibles en FR), titre de la feuille produit en 600, bouton « إلغاء » avec contour fin ; cache chrili-v82
+- 2026-12-24 : [Designer] espace influenceur (validé par Mohamedou) : emoji retiré du bouton « تراجع », traduction FR corrigée (« La modification de la Quantité est appliquée immédiatement »), pastille « بانتظار موافقة اشريلي » plus foncée (#8A5A12) pour un texte blanc lisible ; cache chrili-v83
