@@ -216,7 +216,8 @@ async function setSt(id, s){
   const o = ROWS.find(x => x.id === id);
   if (s === 'delivered') {
     const fee = o ? Number(o.delivery_fee||0) : 0;
-    if (!confirm(fee > 0 ? `هل سلّمت الطلب وحصّلت أجرة التوصيل ${fmt(fee)} أوقية؟` : 'هل سلّمت الطلب للزبون؟')) return;
+    const T = window.tr || (x => x), Q = window.CHRILI_LANG === 'fr' ? ' ?' : '؟';
+    if (!confirm(fee > 0 ? `${T('هل سلّمت الطلب وحصّلت أجرة التوصيل')} ${fmt(fee)} ${T('أوقية')}${Q}` : T('هل سلّمت الطلب للزبون؟'))) return;
   }
   const { error } = await db.rpc('driver_set_status', { p_order: id, p_status: s });
   if (error) return toast('تعذّر: ' + error.message);

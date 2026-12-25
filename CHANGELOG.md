@@ -68,3 +68,4 @@
 - 2026-12-24 : رصيد الموصّل (شحن من الإدارة، خصم اختياري عن كل توصيلة من الإعدادات، سجل العمليات)
 - 2026-12-24 : ثمن المنتجات يُدفع في التطبيق، وأجرة التوصيل نقداً للموصّل؛ لا يُسند طلب لموصّل رصيده أقل من العمولة؛ الموصّل لا يستلم طلباً غير مدفوع
 - 2026-12-24 : زر «الموصّل» بأيقونة دراجة توصيل في شاشة الدخول يفتح واجهة الموصّل
+- 2026-12-25 : [Testeur] traductions FR de l’espace livreur (mise à jour, déduction par livraison, espèces à la livraison, confirmation de remise) et de l’admin (déduction livreur, confirmation du rôle livreur, « Échec : x sur y ») ; cache chrili-v88
