@@ -73,3 +73,4 @@
 - 2026-12-26 : [Designer] vitrine star : en français, compteur de quantité des cartes produit dans l'ordre LTR (− 1 +) au lieu de « + 1 − » ; cache chrili-v90
 - 2026-12-27 : [Testeur] admin, onglet Erreurs : compteur « x erreur(s) enregistrée(s) · y type(s) » traduit en FR (restait en arabe) ; cache chrili-v91
 - 2026-12-27 : [Designer] fiche produit : nom de la star dans la pastille « من واجهة » sans pastille imbriquée (plus de grand espace), numéro de produit en 600, boutons « اشترِ الآن » / « + السلة » à 14 px sur une ligne (« Acheter maintenant » ne passe plus à la ligne à 380 px), nom et description arabes bien orientés en FR (point final à la bonne place) ; cache chrili-v92
+- 2026-12-27 : إصلاح تحميل الطلبات في لوحة المدير (علاقتين بين orders و profiles بعد إضافة الموصّل)
