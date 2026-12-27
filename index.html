@@ -369,6 +369,11 @@ h1,h2,h3,h4,.hello,.section-t,.sh h3{line-height:1.4}
 .pd .dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
 .pd .dots i{width:6px;height:6px;border-radius:50%;background:rgba(28,36,33,.2)}
 .pd .dots i.on{background:var(--brand)}
+/* [Designer] fiche produit : nom de star sans pastille imbriquée, gras 600, boutons d achat à 14 px sur une ligne, texte arabe bien orienté en FR (methode unslop, D. Sokolovsky, CC BY 4.0) */
+.pd .meta span span{padding:0;background:none;border-radius:0;font-size:inherit}
+.pd .meta b{font-weight:600}
+.pd .buy{font-size:14px;padding:0 8px;white-space:nowrap}
+.pd .pn,.pd .desc{unicode-bidi:plaintext}
 /* [Designer] cercles dores decoratifs retires (banniere accueil, en-tete vitrine) */
 .shead::before,.banner::before{display:none}
 
