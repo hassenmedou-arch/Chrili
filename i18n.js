@@ -121,6 +121,7 @@
   const PATTERNS = [
     [/^سيرى «(.+?)» فقط الطلبات التي تسندها إليه \(اسم الزبون ورقمه وعنوانه\) من واجهة التوصيل\. هل أنت متأكد؟$/, '« $1 » verra uniquement les commandes que vous lui attribuez (nom, numéro et adresse du client) dans l’espace livreur. Confirmer ?'],
     [/^فشل (\d+) من (\d+)$/, 'Échec : $1 sur $2'],
+    [/· (\d+) نوع$/, '· $1 type(s)'],
     [/^ستصلك رسالة عندما يضيف (.+) منتجاً جديداً$/, 'Vous serez prévenu quand $1 ajoute un nouveau produit'],
     [/^مرحباً (.+?) 👋$/, 'Bonjour $1 👋'],
     [/(?:⏳ )?بانتظار تأكيد الرقم \((\d+)\)/g, 'Numéros à confirmer ($1)'],

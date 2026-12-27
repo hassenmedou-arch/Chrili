@@ -71,3 +71,4 @@
 - 2026-12-25 : [Testeur] traductions FR de l’espace livreur (mise à jour, déduction par livraison, espèces à la livraison, confirmation de remise) et de l’admin (déduction livreur, confirmation du rôle livreur, « Échec : x sur y ») ; cache chrili-v88
 - 2026-12-25 : [Designer] accueil : nombre de produits et d'abonnés sous les cartes stars en gris foncé lisible (contraste 3:1 → 5:1), noms des stars en couleur d'encre, bouton de langue de même largeur que le bouton de sortie (« ع » n'est plus plus étroit en FR) ; cache chrili-v89
 - 2026-12-26 : [Designer] vitrine star : en français, compteur de quantité des cartes produit dans l'ordre LTR (− 1 +) au lieu de « + 1 − » ; cache chrili-v90
+- 2026-12-27 : [Testeur] admin, onglet Erreurs : compteur « x erreur(s) enregistrée(s) · y type(s) » traduit en FR (restait en arabe) ; cache chrili-v91
