@@ -419,6 +419,10 @@ header.top{border-bottom-color:var(--gold)}
 .paym label span:empty{display:none}
 #cartBar{background:var(--bg);border-top:1px solid var(--line)}
 #cartBar button{box-shadow:none}
+/* [Designer] panier 28/12 : montants sur une ligne, plus de filet vide en tête du récapitulatif, quantité − 1 + en FR (cf. unslop, D. Sokolovsky, CC BY 4.0) */
+.summary .row>span:last-child{white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
+.summary .row.total:first-child{border-top:0;margin-top:0;padding-top:0}
+[dir=ltr] .qty{flex-direction:row-reverse;justify-content:flex-end}
 </style>
 </head>
 <body>

@@ -76,3 +76,4 @@
 - 2026-12-27 : إصلاح تحميل الطلبات في لوحة المدير (علاقتين بين orders و profiles بعد إضافة الموصّل)
 - 2026-12-27 : جرس إشعارات في لوحة المدير (طلب جديد، صورة دفع) + إشعار تجربة
 - 2026-12-28 : [Testeur] admin : infobulle du bouton cloche (notifications) traduite en FR après changement d'état (title mis à jour par JS non vu par i18n) ; cache chrili-v95
+- 2026-12-28 : [Designer] panier/paiement : montants du récapitulatif sur une ligne (« 22 600 أوقية » n'est plus coupé), plus de filet pointillé vide en haut du récapitulatif, compteur de quantité dans l'ordre LTR (− 1 +) en français ; cache chrili-v96
