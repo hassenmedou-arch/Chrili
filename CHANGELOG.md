@@ -75,3 +75,4 @@
 - 2026-12-27 : [Designer] fiche produit : nom de la star dans la pastille « من واجهة » sans pastille imbriquée (plus de grand espace), numéro de produit en 600, boutons « اشترِ الآن » / « + السلة » à 14 px sur une ligne (« Acheter maintenant » ne passe plus à la ligne à 380 px), nom et description arabes bien orientés en FR (point final à la bonne place) ; cache chrili-v92
 - 2026-12-27 : إصلاح تحميل الطلبات في لوحة المدير (علاقتين بين orders و profiles بعد إضافة الموصّل)
 - 2026-12-27 : جرس إشعارات في لوحة المدير (طلب جديد، صورة دفع) + إشعار تجربة
+- 2026-12-28 : [Testeur] admin : infobulle du bouton cloche (notifications) traduite en FR après changement d'état (title mis à jour par JS non vu par i18n) ; cache chrili-v95
