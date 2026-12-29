@@ -77,3 +77,4 @@
 - 2026-12-27 : جرس إشعارات في لوحة المدير (طلب جديد، صورة دفع) + إشعار تجربة
 - 2026-12-28 : [Testeur] admin : infobulle du bouton cloche (notifications) traduite en FR après changement d'état (title mis à jour par JS non vu par i18n) ; cache chrili-v95
 - 2026-12-28 : [Designer] panier/paiement : montants du récapitulatif sur une ligne (« 22 600 أوقية » n'est plus coupé), plus de filet pointillé vide en haut du récapitulatif, compteur de quantité dans l'ordre LTR (− 1 +) en français ; cache chrili-v96
+- 2026-12-29 : [Designer] mon compte : l'adresse longue d'une commande passe à la ligne au lieu d'élargir la page sur petit écran (380 px) ; cache chrili-v97
