@@ -1060,11 +1060,12 @@ async function adminPush(){
 }
 function setRole(id,role){
   const name=(USERS.find(u=>u.id===id)||{}).full_name||'';
+  const fr = window.CHRILI_LANG==='fr';
   const msg = role==='staff'
-    ? `سيستطيع «${name}» إدارة الطلبات والمنتجات والمشاهير (دون المستخدمين). هل أنت متأكد؟`
+    ? (fr ? `« ${name} » pourra gérer les commandes, les produits et les stars (pas les utilisateurs). Confirmer ?` : `سيستطيع «${name}» إدارة الطلبات والمنتجات والمشاهير (دون المستخدمين). هل أنت متأكد؟`)
     : role==='driver'
-    ? `سيرى «${name}» فقط الطلبات التي تسندها إليه (اسم الزبون ورقمه وعنوانه) من واجهة التوصيل. هل أنت متأكد؟`
-    : `إزالة الصلاحية من «${name}»؟`;
+    ? (fr ? `« ${name} » ne verra que les commandes que vous lui attribuez (nom, numéro et adresse du client) dans l’espace livreur. Confirmer ?` : `سيرى «${name}» فقط الطلبات التي تسندها إليه (اسم الزبون ورقمه وعنوانه) من واجهة التوصيل. هل أنت متأكد؟`)
+    : (fr ? `Retirer le rôle de « ${name} » ?` : `إزالة الصلاحية من «${name}»؟`);
   confirmBox(msg, async()=>{
     const { error } = await db.from('profiles').update({role}).eq('id',id);
     if(error) return toast('تعذّر التحديث: '+error.message);
