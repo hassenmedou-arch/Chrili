@@ -79,3 +79,4 @@
 - 2026-12-28 : [Designer] panier/paiement : montants du récapitulatif sur une ligne (« 22 600 أوقية » n'est plus coupé), plus de filet pointillé vide en haut du récapitulatif, compteur de quantité dans l'ordre LTR (− 1 +) en français ; cache chrili-v96
 - 2026-12-29 : [Designer] mon compte : l'adresse longue d'une commande passe à la ligne au lieu d'élargir la page sur petit écran (380 px) ; cache chrili-v97
 - 2026-12-30 : [Testeur] admin : messages de confirmation de rôle (employé, livreur, retrait) affichés en français en mode FR (le nom inséré au milieu empêchait la traduction auto) ; cache chrili-v98
+- 2026-12-30 : [Designer] admin : à 380 px, boutons de l'en-tête à 36 px avec un écart de 6 px (le logo « اشريلي » centré n'est plus recouvert par les boutons, en AR comme en FR), référence produit d'une commande (ex. S01-P0012) sur une seule ligne ; cache chrili-v99
