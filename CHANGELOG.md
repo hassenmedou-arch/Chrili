@@ -80,3 +80,4 @@
 - 2026-12-29 : [Designer] mon compte : l'adresse longue d'une commande passe à la ligne au lieu d'élargir la page sur petit écran (380 px) ; cache chrili-v97
 - 2026-12-30 : [Testeur] admin : messages de confirmation de rôle (employé, livreur, retrait) affichés en français en mode FR (le nom inséré au milieu empêchait la traduction auto) ; cache chrili-v98
 - 2026-12-30 : [Designer] admin : à 380 px, boutons de l'en-tête à 36 px avec un écart de 6 px (le logo « اشريلي » centré n'est plus recouvert par les boutons, en AR comme en FR), référence produit d'une commande (ex. S01-P0012) sur une seule ligne ; cache chrili-v99
+- 2026-12-31 : [Testeur] admin FR : titre « Offre I…·F…-P… » traduit ; data-raw sur nom produit (modif. en attente, fiche offre) et nom d'utilisateur (nouveau mot de passe) ; cache chrili-v100

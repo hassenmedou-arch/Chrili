@@ -144,6 +144,7 @@
     [/^هذا هو المنتج الموجود (\S+) — أضف له «\+ مرجع \(مورّد\)» أو اعرضه عند مؤثّر$/, 'Produit existant : $1 — ajoutez-lui une « + Référence (fournisseur) » ou affichez-le chez un influenceur'],
     [/^المنتج موجود (\S+) — اضغط «اعرضه عند مؤثّر» تحت مرجعه$/, 'Produit existant : $1 — appuyez sur « Afficher chez un influenceur » sous sa référence'],
     [/^مرجع جديد لـ (.+)$/, 'Nouvelle référence pour $1'],
+    [/^عرض ([A-Z0-9][\w·.\-]*)$/, 'Offre $1'],
     [/^سيستطيع «(.+?)» إدارة الطلبات والمنتجات والمشاهير \(دون المستخدمين\)\. هل أنت متأكد؟$/, '« $1 » pourra gérer les commandes, les produits et les stars (pas les utilisateurs). Confirmer ?'],
     [/^إزالة صلاحية الموظف من «(.+?)»؟$/, 'Retirer le rôle employé à « $1 » ?'],
     [/^مرحبًا (.+)$/, 'Bonjour $1'],

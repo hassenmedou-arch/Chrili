@@ -559,7 +559,7 @@ async function renderProducts(){
           ${p.pending_changes?' · <span class="pill" style="background:#1f4e79">تعديلات بانتظار موافقتك</span>':''}</div></div>
       </div>
       ${p.pending_changes?`<div class="s" style="background:var(--bg);border-radius:10px;padding:8px;margin-top:8px;color:var(--ink)">التعديلات المطلوبة:<br>
-        ${p.pending_changes.name!==undefined?`الاسم: <s><span data-raw>${esc(p.name)}</span></s> ← <b>${esc(p.pending_changes.name)}</b><br>`:''}
+        ${p.pending_changes.name!==undefined?`الاسم: <s><span data-raw>${esc(p.name)}</span></s> ← <b data-raw>${esc(p.pending_changes.name)}</b><br>`:''}
         ${p.pending_changes.price!==undefined?`السعر: <s>${fmt(p.price)}</s> ← <b>${fmt(p.pending_changes.price)}</b><br>`:''}
         ${p.pending_changes.description!==undefined?`الوصف الجديد: ${esc(p.pending_changes.description)}<br>`:''}
         ${p.pending_changes.image_url?`الصورة الجديدة:<br><img class="thumb" style="width:90px;height:90px" src="${esc(p.pending_changes.image_url)}" alt="">`:''}</div>`:''}
@@ -794,7 +794,7 @@ function editListing(l){
   const o=null;
   sheet(`<h3>عرض ${esc(l.code||'')}</h3>
     <p class="hint">هذا العرض مرتبط بمرجع في الكتالوج: الاسم والوصف والصورة تُعدَّل من <b>بطاقة المنتج</b>، والمخزون المشترك من <b>المرجع</b> (تبويب الكتالوج).</p>
-    <p class="s"><b>${esc(l.name)}</b> · المخزون المشترك: ${l.stock}</p>
+    <p class="s"><b data-raw>${esc(l.name)}</b> · المخزون المشترك: ${l.stock}</p>
     <label>سعر البيع عند هذا المؤثّر (أوقية)</label><input class="field" id="lPrice" inputmode="decimal" value="${esc(l.price)}">
     <label class="chk"><input type="checkbox" id="lAct" ${l.active?'checked':''}> ظاهر للزبائن عند هذا المؤثّر</label>
     <button class="btn" id="saveBtn">حفظ</button>
@@ -997,7 +997,7 @@ function addUser(){
 }
 function resetPw(id){
   const name=(USERS.find(u=>u.id===id)||{}).full_name||'';
-  sheet(`<h3>كلمة مرور جديدة</h3><p class="s">للمستخدم: <b>${esc(name)}</b></p>
+  sheet(`<h3>كلمة مرور جديدة</h3><p class="s">للمستخدم: <b data-raw>${esc(name)}</b></p>
     <label>كلمة المرور الجديدة</label><input class="field" id="rPw" placeholder="6 أحرف على الأقل" autocomplete="new-password">
     <button class="btn" id="saveBtn">حفظ</button>
     <button class="btn" style="background:var(--bg);color:var(--ink);margin-top:10px" onclick="closeSheet()">إلغاء</button>`);
