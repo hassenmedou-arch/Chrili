@@ -124,6 +124,9 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(251,247,238,.92);bac
 
 .add:disabled{cursor:not-allowed}
 .btn:disabled{opacity:.7}
+/* [Designer] 31/12 : bouton de choix d'image aux couleurs de l'app (au lieu du bouton gris du navigateur) */
+input[type=file].field{font-size:14px;color:var(--muted)}
+input[type=file].field::file-selector-button{font:inherit;font-weight:500;color:var(--brand);background:#E8EBF2;border:1px solid rgba(20,33,61,.3);border-radius:10px;height:36px;padding:0 12px;margin-inline-end:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1016,7 +1019,7 @@ async function walletSheet(id){
   const u=USERS.find(x=>x.id===id)||{};
   const { data, error } = await db.rpc('driver_wallet',{ p_driver:id });
   if(error) return toast('تعذّر: '+error.message);
-  const K={topup:'شحن',delivery_fee:'خصم توصيل',adjust:'تعديل'};
+  const K={topup:'شحن',delivery_fee:'خصم توصيل',adjust:(window.CHRILI_LANG==='fr'?'Ajustement':'تعديل')};
   sheet(`<h3>رصيد الموصّل</h3><p class="s"><span data-raw>${esc(u.full_name||u.phone||'')}</span></p>
     <div class="hd" style="margin:12px 0"><span class="t">الرصيد الحالي</span><span class="t" style="color:${data.balance<0?'var(--danger,#c0392b)':'var(--brand)'}" dir="ltr">${fmt(data.balance)}</span></div>
     <label>مبلغ الشحن (أوقية)</label><input class="field" id="wAmt" inputmode="numeric" placeholder="مثلاً 1000">
