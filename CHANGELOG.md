@@ -84,3 +84,4 @@
 - 2026-12-31 : [Designer] espace influenceur : montants des statistiques à 18 px (« 1 254 300 MRU » reste sur une ligne à 380 px en français) ; cache chrili-v101
 - 2026-12-31 : [Designer] (validé par Mohamedou) bouton « تعديل » traduit « Modifier » en FR (le type de solde « تعديل » reste « Ajustement » côté livreur/admin) ; bouton IA avec icône stylo au lieu de l'étincelle ; bouton de choix d'image aux couleurs de l'app (espace influenceur et admin) ; cache chrili-v102
 - 2027-01-01 : [Testeur] admin FR : data-raw sur les noms saisis (titre « Approuver « … » », « Compte pour … », nom du marchand dans « nouveau mot de passe ») ; cache chrili-v103
+- 2027-01-01 : [Designer] accueil : la rangée de catégories (Tout, Beauté, Mode…) défile jusqu'au bord de l'écran au lieu d'être coupée net à la marge (on voit mieux qu'elle se fait défiler à 380 px), premier chip toujours aligné sur le contenu ; cache chrili-v104
