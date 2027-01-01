@@ -83,3 +83,4 @@
 - 2026-12-31 : [Testeur] admin FR : titre « Offre I…·F…-P… » traduit ; data-raw sur nom produit (modif. en attente, fiche offre) et nom d'utilisateur (nouveau mot de passe) ; cache chrili-v100
 - 2026-12-31 : [Designer] espace influenceur : montants des statistiques à 18 px (« 1 254 300 MRU » reste sur une ligne à 380 px en français) ; cache chrili-v101
 - 2026-12-31 : [Designer] (validé par Mohamedou) bouton « تعديل » traduit « Modifier » en FR (le type de solde « تعديل » reste « Ajustement » côté livreur/admin) ; bouton IA avec icône stylo au lieu de l'étincelle ; bouton de choix d'image aux couleurs de l'app (espace influenceur et admin) ; cache chrili-v102
+- 2027-01-01 : [Testeur] admin FR : data-raw sur les noms saisis (titre « Approuver « … » », « Compte pour … », nom du marchand dans « nouveau mot de passe ») ; cache chrili-v103
